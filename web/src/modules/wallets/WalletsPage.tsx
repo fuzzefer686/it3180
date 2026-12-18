@@ -255,7 +255,7 @@ export function WalletsPage() {
                 </p>
                 <button
                   type="button"
-                  className="button primary"
+                  className="button accent"
                   onClick={() => void handleTopUp()}
                   disabled={isToppingUp}
                 >
@@ -303,17 +303,7 @@ export function WalletsPage() {
 
       {/* Khối thanh toán chuyến đi đã hoàn thành */}
       {user && (
-        <section
-          className="payment-box"
-          style={{
-            marginTop: 32,
-            padding: '24px 28px',
-            background: 'var(--surface)',
-            border: '1px solid var(--line)',
-            borderRadius: 20,
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
+        <section className="payment-box">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <CreditCard size={22} color="var(--accent-text)" />
@@ -344,7 +334,7 @@ export function WalletsPage() {
                   </div>
                   <button
                     type="button"
-                    className="button primary compact"
+                    className="button accent compact"
                     disabled={isPaying}
                     onClick={() => void executePayBooking(b.id)}
                   >
