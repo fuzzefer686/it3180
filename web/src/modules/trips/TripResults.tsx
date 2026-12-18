@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import type { ListTripsInput, TripCursor, TripListItem } from '../../../../shared/trips';
 import { callFunction } from '../../lib/callable';
 import { useSession } from '../auth/SessionProvider';
-import { distanceText, toVietnamInput, tripErrorText, tripStatusText, tripStatusTone, tripStopParts } from './format';
+import { distanceText, estimatedPointsText, toVietnamInput, tripErrorText, tripStatusText, tripStatusTone, tripStopParts } from './format';
 
 function TripCard({ trip }: { trip: TripListItem }) {
   const originLabel = trip.stopLabels[0] || 'Điểm đi';
@@ -25,7 +25,7 @@ function TripCard({ trip }: { trip: TripListItem }) {
       </time>
       <div className="trip-card-availability">
         <span className={`status-pill ${tone}`}><span className="trip-status-dot" aria-hidden="true"/>{status}</span>
-        <span>{distanceText(trip.totalDistanceMeters)}</span>
+        <span className="trip-card-meta-accent">{distanceText(trip.totalDistanceMeters)} · {estimatedPointsText(trip.totalDistanceMeters)}</span>
       </div>
     </div>
     <div className="trip-timeline">

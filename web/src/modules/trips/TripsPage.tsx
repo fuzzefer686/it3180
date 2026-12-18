@@ -17,6 +17,7 @@ export function TripsPage() {
   const [date, setDate] = useState('');
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
+  const [swapSpun, setSwapSpun] = useState(false);
   const [filters, setFilters] = useState<ListTripsInput>({});
   const { user, profile } = useSession();
   const originInput = useRef<HTMLInputElement>(null);
@@ -55,16 +56,22 @@ export function TripsPage() {
         <a className="hero-link" href="#trip-search">Bạn muốn về đâu? <ArrowRight size={18}/></a>
       </div>
       <div className="hero-photo">
-        <img
-          src="/images/ride-home.jpg"
-          srcSet="/images/ride-home-small.jpg 720w, /images/ride-home-medium.jpg 960w, /images/ride-home.jpg 1400w"
-          sizes="(min-width: 1280px) 620px, (min-width: 768px) 50vw, calc(100vw - 40px)"
-          width="1400"
-          height="933"
-          alt="Hai bạn sinh viên đội mũ bảo hiểm đi cùng xe máy trên đường quê"
-          fetchPriority="high"
-        />
-        <span className="hero-photo-badge"><ShieldCheck size={15}/> Đón & trả linh hoạt dọc các điểm dừng</span>
+        <div className="hero-photo-frame">
+          <img
+            src="/images/ride-home.jpg"
+            srcSet="/images/ride-home-small.jpg 720w, /images/ride-home-medium.jpg 960w, /images/ride-home.jpg 1400w"
+            sizes="(min-width: 1280px) 620px, (min-width: 768px) 50vw, calc(100vw - 40px)"
+            width="1400"
+            height="933"
+            alt="Hai bạn sinh viên đội mũ bảo hiểm đi cùng xe máy trên đường quê"
+            fetchPriority="high"
+          />
+          <span className="hero-photo-badge"><ShieldCheck size={15}/> Đón & trả linh hoạt dọc các điểm dừng</span>
+        </div>
+        <div className="hero-photo-foot">
+          <span>Định tuyến xe máy chuẩn trên VietMap</span>
+          <span className="status-pill amber">5.000 điểm / km</span>
+        </div>
       </div>
     </section>
 
@@ -78,8 +85,8 @@ export function TripsPage() {
               onChange={e => { setOrigin(e.target.value); setSearched(false); setError(''); }}/>
           </div>
         </div>
-        <button className="icon-button swap-button" type="button" aria-label="Đổi điểm đi và điểm đến"
-          onClick={() => { setOrigin(destination); setDestination(origin); setSearched(false); setError(''); }}>
+        <button className={`icon-button swap-button${swapSpun ? ' spun' : ''}`} type="button" aria-label="Đổi điểm đi và điểm đến"
+          onClick={() => { setSwapSpun(s => !s); setOrigin(destination); setDestination(origin); setSearched(false); setError(''); }}>
           <ArrowDownUp size={17}/>
         </button>
         <div className="search-field">
@@ -128,7 +135,7 @@ export function TripsPage() {
         )}
         {user && <Link className="button secondary" to="/chuyen-di/cua-toi">Chuyến tôi đăng</Link>}
         {profile?.eligibility.canDrive && (
-          <Link className="button primary" to="/chuyen-di/dang"><Plus size={17}/> Đăng chuyến</Link>
+          <Link className="button accent" to="/chuyen-di/dang"><Plus size={17}/> Đăng chuyến</Link>
         )}
       </div>
     </div>
