@@ -26,7 +26,7 @@ export function TripsModule() {
               <h1>Chuyến tôi đăng</h1>
               <p className="trip-muted">Theo dõi các chuyến bạn cầm lái, cập nhật trạng thái hoặc đăng chuyến mới.</p>
             </div>
-            <Link className="button primary" to="/chuyen-di/dang"><Plus size={17}/> Đăng chuyến</Link>
+            <Link className="button accent" to="/chuyen-di/dang"><Plus size={17}/> Đăng chuyến</Link>
           </div>
           <TripResults key={user?.id} filters={myTripsFilter} />
         </section>

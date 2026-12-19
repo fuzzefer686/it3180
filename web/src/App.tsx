@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Bike, CalendarDays, Compass, CircleUserRound, ShieldCheck, WalletCards } from 'lucide-react';
+import { CalendarDays, Compass, CircleUserRound, Route as RouteIcon, ShieldCheck, WalletCards } from 'lucide-react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeToggle } from './components/ThemeToggle';
 import { AuthPage } from './modules/auth/AuthPage';
@@ -33,7 +33,7 @@ export function App() {
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" to="/chuyen-di" aria-label="Về Cùng, tìm chuyến">
-          <span className="brand-mark"><Bike size={22}/></span>
+          <span className="brand-mark"><RouteIcon size={20}/></span>
           về cùng<span className="brand-period">.</span>
         </Link>
         <nav className="main-nav" aria-label="Điều hướng chính">

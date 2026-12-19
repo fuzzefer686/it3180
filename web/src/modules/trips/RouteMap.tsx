@@ -79,14 +79,14 @@ export function RouteMap({ stops, route, highlightOrders }: RouteMapProps) {
             source: sourceId,
             type: 'line',
             layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#0f4c5c', 'line-width': 8, 'line-opacity': 0.28 },
+            paint: { 'line-color': '#1e3a8a', 'line-width': 9, 'line-opacity': 0.24 },
           });
           map.addLayer({
             id: sourceId,
             source: sourceId,
             type: 'line',
             layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#0d9488', 'line-width': 5 },
+            paint: { 'line-color': '#1d4ed8', 'line-width': 5.5 },
           });
 
           for (const stop of stops) {

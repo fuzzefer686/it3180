@@ -69,7 +69,7 @@ export function BookingSubmit({ trip, pickupStopId, dropoffStopId, distanceMeter
       <input type="checkbox" checked={agreed} disabled={busy || Boolean(unavailable)} onChange={event => setAgreed(event.target.checked)} />
       Tôi đồng ý tới điểm đón và xuống tại điểm trả đã chọn trên tuyến.
     </label>}
-    <button className="button primary" type="button" disabled={busy || Boolean(unavailable) || !agreed || Boolean(result)} onClick={() => void submit()}>
+    <button className="button accent" type="button" disabled={busy || Boolean(unavailable) || !agreed || Boolean(result)} onClick={() => void submit()}>
       {busy ? 'Đang gửi yêu cầu…' : result ? 'Đã có kết quả yêu cầu' : 'Gửi yêu cầu đi cùng'}
     </button>
     {!result && unavailable && <p className="trip-muted">{unavailable} <Link to="/tai-khoan">Xem tài khoản</Link></p>}
