@@ -95,3 +95,5 @@ Nếu có Docker, chạy `npm run check` để kiểm tra thêm đăng nhập v�
 Font Be Vietnam Pro được đóng gói qua `@fontsource/be-vietnam-pro`, hỗ trợ Latin/tiếng Việt ở các độ đậm 400/500/600/700.
 
 Ảnh `web/public/images/ride-home.jpg` là ảnh minh họa tạo bằng AI, không phải tài xế thật trong hệ thống. Ảnh chính rộng 1400px; hai bản `ride-home-small.jpg` (720px) và `ride-home-medium.jpg` (960px) giúp trình duyệt chọn kích thước phù hợp màn hình.
+
+Xem [cấu hình thông báo đặt chuyến](docs/booking-push.md) để bật Web Push cho tài xế và khách.

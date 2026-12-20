@@ -1,3 +1,4 @@
+import { BookingNotifications } from './modules/bookings/BookingNotifications';
 import { useEffect } from 'react';
 import { CalendarDays, Compass, CircleUserRound, Route as RouteIcon, ShieldCheck, WalletCards } from 'lucide-react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -18,7 +19,7 @@ const links = [
 ];
 
 export function App() {
-  const { pathname } = useLocation();
+  const { pathname, key: locationKey } = useLocation();
   const { profile } = useSession();
   const isAdmin = profile?.status === 'ACTIVE' && profile.roles.includes('ADMIN');
 
@@ -53,11 +54,12 @@ export function App() {
         </div>
       </div>
     </header>
+    {profile?.status === 'ACTIVE' && <BookingNotifications key={profile.uid} uid={profile.uid}/>}
     <main id="main-content" className="page-container" tabIndex={-1}>
       <Routes>
         <Route path="/" element={<Navigate to="/chuyen-di" replace/>}/>
         <Route path="/chuyen-di/*" element={<TripsModule/>}/>
-        <Route path="/dat-chuyen" element={<RequireSession><BookingsPage/></RequireSession>}/>
+        <Route path="/dat-chuyen" element={<RequireSession><BookingsPage key={locationKey}/></RequireSession>}/>
         <Route path="/vi-diem" element={<RequireSession><WalletsPage/></RequireSession>}/>
         <Route path="/quan-tri" element={<RequireSession admin><AdminPage/></RequireSession>}/>
         <Route path="/tai-khoan" element={<AuthPage/>}/>

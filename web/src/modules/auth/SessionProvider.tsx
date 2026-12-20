@@ -1,3 +1,4 @@
+import { disablePush } from '../bookings/BookingNotifications';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { UserProfile } from '../../../../shared/contracts';
@@ -23,6 +24,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       const nextUid = session?.user.id ?? null;
       if (nextUid !== currentUid.current) {
+        if (currentUid.current) void disablePush().catch(() => {});
         currentUid.current = nextUid;
         setProfile(null); setProfileError(''); setProfileLoading(Boolean(nextUid));
       }

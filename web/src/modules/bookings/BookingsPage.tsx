@@ -1,5 +1,6 @@
+import { PushButton } from './BookingNotifications';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Bike, CalendarDays, CheckCircle2, Clock3, ShieldAlert, Ticket } from 'lucide-react';
 import { useSession } from '../auth/SessionProvider';
 import { BookingList } from './BookingList';
@@ -11,8 +12,9 @@ const bookingGroups: Record<typeof filters[number], BookingGroup> = { 'Đang ch�
 
 export function BookingsPage() {
   const { user, loading } = useSession();
-  const [driverView, setDriverView] = useState(false);
-  const [filter, setFilter] = useState<typeof filters[number]>('Đang chờ');
+  const notice = new URLSearchParams(useLocation().search).get('notice');
+  const [driverView, setDriverView] = useState(notice === 'driver');
+  const [filter, setFilter] = useState<typeof filters[number]>(notice === 'passenger' ? 'Sắp đi' : 'Đang chờ');
   const historyView = !driverView && filter === 'Lịch sử';
 
   return <div className="inner-page">
@@ -29,6 +31,7 @@ export function BookingsPage() {
         <button type="button" aria-pressed={!driverView} className={!driverView ? 'selected' : ''} onClick={() => setDriverView(false)}><Ticket size={17}/> Tôi đi cùng</button>
         <button type="button" aria-pressed={driverView} className={driverView ? 'selected' : ''} onClick={() => setDriverView(true)}><Bike size={17}/> Tôi cầm lái</button>
       </div>
+      {user && <PushButton key={user.id} uid={user.id}/>}
     </div>
 
     <div className={historyView ? 'journey-layout journey-layout-history' : 'journey-layout'}>

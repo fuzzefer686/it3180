@@ -37,3 +37,19 @@ describe('Quyền API Trip qua Supabase local', () => {
     expect((await client.rpc('check_trip_access', { actor_id: uid, require_driver: true })).error?.code).toBe('42501');
   });
 });
+
+it('Edge chỉ lấy được thiết bị của tài khoản ACTIVE, người dùng không đọc được khóa', async () => {
+  const input = { endpoint: 'https://fcm.googleapis.com/fcm/send/' + crypto.randomUUID(),
+    keys: { p256dh: 'a'.repeat(87), auth: 'b'.repeat(22) } };
+  expect((await anonymous.rpc('register_booking_push', { input })).error?.code).toBe('42501');
+  expect((await client.rpc('register_booking_push', { input })).error).toBeNull();
+  expect((await client.from('booking_push_devices').select('*')).error?.code).toBe('42501');
+  const devices = () => admin.from('booking_push_devices')
+    .select('endpoint,p256dh,auth_key,users!inner(status)')
+    .eq('owner_id', uid!).eq('users.status', 'ACTIVE');
+  const result = await devices();
+  expect(result.error).toBeNull();
+  expect(result.data).toMatchObject([{ endpoint: input.endpoint }]);
+  expect((await client.rpc('unregister_booking_push', { input })).error).toBeNull();
+  expect((await devices()).data).toEqual([]);
+});
