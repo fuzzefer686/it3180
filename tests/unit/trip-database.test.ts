@@ -203,3 +203,38 @@ describe('Trip kết hợp migration Auth mới', () => {
     expect((await list({ mine: true }, driver)).items).toHaveLength(1);
   });
 });
+
+it('chỉ báo tài xế khi đặt và báo đúng khách một lần khi nhận', async () => {
+  await approveDriver();
+  const trip = await save();
+  const input = { tripId: trip.id, pickupStopId: trip.stops[0].id, dropoffStopId: trip.stops[2].id, requestId: 'push-test' };
+  const booking = await rpc<{ id: string }>(passenger, 'request_ride', input);
+  await rpc(passenger, 'request_ride', input);
+  async function notices(uid: string) {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [uid]);
+    await db.exec('set role authenticated');
+    try { return (await db.query('select kind from public.booking_notifications')).rows; }
+    finally { await db.exec('reset role'); }
+  }
+  expect(await notices(driver)).toEqual([{ kind: 'WAITING' }]);
+  expect(await notices(passenger)).toEqual([]);
+  await rpc(driver, 'confirm_booking', { bookingId: booking.id });
+  await db.exec('update public.bookings set status=status');
+  expect(await notices(driver)).toEqual([{ kind: 'WAITING' }]);
+  expect(await notices(passenger)).toEqual([{ kind: 'CONFIRMED' }]);
+  expect(await notices(admin)).toEqual([]);
+});
+
+it('gắn thiết bị với người đăng nhập và không cho tài khoản khác chiếm thiết bị', async () => {
+  const input = { endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { p256dh: 'a'.repeat(87), auth: 'b'.repeat(22) } };
+  await rpc(driver, 'register_booking_push', input);
+  await rpc(driver, 'register_booking_push', input);
+  await expect(rpc(passenger, 'register_booking_push', input)).rejects.toMatchObject({ code: 'PT409' });
+  await rpc(passenger, 'unregister_booking_push', input);
+  expect((await db.query('select owner_id from public.booking_push_devices')).rows).toEqual([{ owner_id: driver }]);
+  await db.exec('set role authenticated');
+  try { await expect(db.query('select * from public.booking_push_devices')).rejects.toMatchObject({ code: '42501' }); }
+  finally { await db.exec('reset role'); }
+  await rpc(driver, 'unregister_booking_push', input);
+  expect((await db.query('select owner_id from public.booking_push_devices')).rows).toEqual([]);
+});

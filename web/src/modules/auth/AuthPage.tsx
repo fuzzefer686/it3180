@@ -1,3 +1,4 @@
+import { disablePush } from '../bookings/BookingNotifications';
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -70,7 +71,9 @@ export function AuthPage() {
   async function logout() {
     if (pending.current) return;
     pending.current = true; setBusy(true); clearMessages();
-    try { const { error } = await supabase.auth.signOut(); if (error) throw error; setSignupResult(null); setResendNotice(''); setAuthCompleted(false); }
+    try {
+      await disablePush().catch(() => {});
+      const { error } = await supabase.auth.signOut(); if (error) throw error; setSignupResult(null); setResendNotice(''); setAuthCompleted(false); }
     catch (err) { setError(errorMessage(err)); }
     finally { pending.current = false; setBusy(false); }
   }
