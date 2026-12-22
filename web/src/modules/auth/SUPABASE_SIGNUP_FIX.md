@@ -78,6 +78,6 @@ Unit test mô phỏng SDK để kiểm tra luồng giao diện và callback, kè
 
 ## 5. Giới hạn kiểm chứng
 
-Không coi unit/build PASS là đăng ký email thật hoặc đăng nhập cloud đã được xác minh. Không có phiên quản trị server trong môi trường sửa code nên chưa sửa Auth settings, template, allowlist hoặc áp dụng migration online. Bản sửa chưa được push/deploy trong lượt này.
+Bộ kiểm thử tự động chưa kiểm tra gửi email và đăng nhập trên máy chủ trực tuyến. Cần kiểm tra cấu hình Auth, mẫu thư và danh sách URL chuyển hướng khi thử trên máy chủ đó.
 
 Nguồn: [Supabase signUp](https://supabase.com/docs/reference/javascript/auth-signup), [implicit flow](https://supabase.com/docs/guides/auth/sessions/implicit-flow), [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls), [email templates](https://supabase.com/docs/guides/auth/auth-email-templates), [SMTP](https://supabase.com/docs/guides/auth/auth-smtp).

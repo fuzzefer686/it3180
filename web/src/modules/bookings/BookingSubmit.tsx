@@ -40,15 +40,23 @@ export function BookingSubmit({ trip, pickupStopId, dropoffStopId, distanceMeter
   }, [resultId]);
   useBookingRefresh(refreshResult);
   useEffect(() => { refreshResult(); return () => { updateRevision.current++; }; }, [refreshResult]);
-  const unavailable = !user ? 'Đăng nhập để gửi yêu cầu đi cùng.'
-    : profileLoading ? 'Đang kiểm tra điều kiện tài khoản…'
-      : profile?.status !== 'ACTIVE' || !profile.eligibility.canBook ? 'Hồ sơ hiện chưa đủ điều kiện đặt chuyến. Hãy kiểm tra tại trang Tài khoản.'
-        : user.id === trip.driverId ? 'Bạn không thể đặt chuyến do chính mình đăng.'
-          : trip.status !== 'OPEN' ? 'Chuyến không còn mở để nhận yêu cầu mới.'
-            : trip.hasServedPassenger ? 'Chuyến này đã phục vụ khách.'
-              : trip.confirmedBookingId ? 'Chuyến đã có khách được tài xế nhận.'
-                : now >= trip.departureTimeMs - 1800000 ? 'Đã đến mốc ngừng nhận yêu cầu: trước giờ đi 30 phút.'
-                  : distanceMeters === null || distanceMeters <= 0 ? 'Chọn điểm đón và điểm trả để kiểm tra quãng đường.' : '';
+  function unavailableReason() {
+    if (!user) return 'Đăng nhập để gửi yêu cầu đi cùng.';
+    if (profileLoading) return 'Đang kiểm tra tài khoản…';
+    if (profile?.status !== 'ACTIVE' || !profile.eligibility.canBook) {
+      return 'Bạn chưa đủ điều kiện đặt chuyến. Hãy kiểm tra hồ sơ trong mục Tài khoản.';
+    }
+    if (user.id === trip.driverId) return 'Bạn không thể đặt chuyến do chính mình đăng.';
+    if (trip.status !== 'OPEN') return 'Chuyến này đã ngừng nhận yêu cầu.';
+    if (trip.hasServedPassenger) return 'Chuyến này đã đón khách.';
+    if (trip.confirmedBookingId) return 'Tài xế đã nhận khách.';
+    if (now >= trip.departureTimeMs - 30 * 60_000) return 'Chuyến ngừng nhận yêu cầu trước giờ đi 30 phút.';
+    if (distanceMeters === null || distanceMeters <= 0) return 'Chọn điểm đón và điểm trả để xem quãng đường.';
+    return '';
+  }
+
+  const unavailable = unavailableReason();
+
   async function submit() {
     if (pending.current || unavailable || !agreed || result) return;
     const input = { tripId: trip.id, pickupStopId, dropoffStopId };
@@ -70,11 +78,11 @@ export function BookingSubmit({ trip, pickupStopId, dropoffStopId, distanceMeter
       Tôi đồng ý tới điểm đón và xuống tại điểm trả đã chọn trên tuyến.
     </label>}
     <button className="button accent" type="button" disabled={busy || Boolean(unavailable) || !agreed || Boolean(result)} onClick={() => void submit()}>
-      {busy ? 'Đang gửi yêu cầu…' : result ? 'Đã có kết quả yêu cầu' : 'Gửi yêu cầu đi cùng'}
+      {busy ? 'Đang gửi yêu cầu…' : result ? 'Đã gửi yêu cầu' : 'Gửi yêu cầu đi cùng'}
     </button>
     {!result && unavailable && <p className="trip-muted">{unavailable} <Link to="/tai-khoan">Xem tài khoản</Link></p>}
-    {!result && !unavailable && <p className="trip-muted">Gửi yêu cầu chưa giữ chỗ. Giá được server chốt khi tài xế nhận khách.</p>}
-    {error && <p className="form-error" role="alert">{error} Giữ nguyên điểm hẹn để thử lại, hoặc xem “Chuyến của tôi” trước khi gửi mới.</p>}
+    {!result && !unavailable && <p className="trip-muted">Chỗ ngồi và số điểm được xác nhận khi tài xế nhận bạn.</p>}
+    {error && <p className="form-error" role="alert">{error} Kiểm tra mục Chuyến của tôi trước khi gửi lại.</p>}
     {result && <p className="form-notice" role="status">{bookingStatusLabels[result.status]}: {result.pickupLabel} → {result.dropoffLabel}. <Link to="/dat-chuyen">Xem yêu cầu của tôi</Link></p>}
     {result && bookingNotice(result, false, resultTrip) && <p className="notice" role="status">{bookingNotice(result, false, resultTrip)}</p>}
     {result && <p className="trip-muted">Trạng thái tự cập nhật mỗi 30 giây khi trang đang hiển thị.</p>}

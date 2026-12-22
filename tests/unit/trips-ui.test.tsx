@@ -56,6 +56,15 @@ async function selectStops() {
 }
 
 describe('Frontend Trip kết hợp hồ sơ Auth', () => {
+  it('chặn xem trước và lưu khi chưa chọn đủ điểm dừng', () => {
+    mount();
+    for (const name of ['Xem trước tuyến', 'Lưu chuyến']) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      expect(screen.getByRole('alert').textContent).toContain('chọn tất cả điểm dừng');
+    }
+    expect(mocks.api).not.toHaveBeenCalled();
+  });
+
   it('role DRIVER chưa đủ: canDrive=false phải chặn form và không gọi API bản đồ', () => {
     mocks.session.mockReturnValue({ user: { id: profileFixture.uid }, loading: false, profileLoading: false,
       profile: { ...profileFixture, roles: ['USER', 'DRIVER'] } });
@@ -171,7 +180,10 @@ describe('Frontend Trip kết hợp hồ sơ Auth', () => {
       <Route path="/dat-chuyen" element={<BookingsPage />} />
       <Route path="/chuyen-di/cua-toi" element={<p>Danh sách chuyến tài xế</p>} />
     </Routes></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Chờ tài xế xác nhận' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tôi cầm lái' }));
+    expect(screen.getByRole('heading', { name: 'Nhận khách' })).toBeTruthy();
+    expect(screen.queryByText('Chờ tài xế xác nhận')).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: 'Xem tất cả chuyến tôi đăng' }));
     expect(await screen.findByText('Danh sách chuyến tài xế')).toBeTruthy();
   });

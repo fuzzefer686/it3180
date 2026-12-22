@@ -2,9 +2,7 @@ import { z } from 'zod';
 import { errorMessage } from '../../lib/errors';
 import type { TripDetails } from '../../../../shared/trips';
 
-// Local contract boundary: shared files belong to other owners and stay unchanged.
-// PostgreSQL uuid accepts any 128-bit value, including IDs without an RFC version.
-// Keep the canonical hexadecimal shape without rejecting IDs already stored by Trip.
+// PostgreSQL chấp nhận cả UUID không có phiên bản RFC. Dùng guid để đọc được các mã cũ.
 const uuid = z.guid();
 const integer = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const bookingActions = ['confirmBooking', 'rejectBooking', 'cancelBooking', 'markPickup', 'markDropoff'] as const;
@@ -92,17 +90,28 @@ export type BookingSuggestion = z.infer<typeof suggestionsSchema>['items'][numbe
 export function bookingError(error: unknown): string {
   if (error instanceof z.ZodError) return 'Dữ liệu chưa đúng định dạng. Hãy kiểm tra hoặc tải lại.';
   if (error instanceof Error && error.message.startsWith('BOOKING:')) return error.message.slice(8);
-  if (error && typeof error === 'object' && 'code' in error) {
-    if (error.code === 'PGRST202') return 'Chức năng đặt chuyến chưa sẵn sàng trên server. Vui lòng báo người phụ trách hệ thống.';
-    if (error.code === 'PT404') return 'Không tìm thấy yêu cầu hoặc chuyến đi này. Hãy tải lại danh sách.';
-  }
-  if (error && typeof error === 'object' && 'code' in error && error.code === 'PT403' && 'message' in error) {
-    if (error.message === 'Not eligible') return 'Server chưa xác minh hồ sơ sinh viên. Hãy kiểm tra hồ sơ và tải lại trạng thái tài khoản.';
-    if (error.message === 'Driver required') return 'Server chưa xác nhận quyền tài xế hoặc thông tin xe. Hãy kiểm tra hồ sơ và tải lại trạng thái tài khoản.';
-    if (error.message === 'Account locked') return 'Tài khoản đã bị khóa. Vui lòng liên hệ người quản lý hệ thống.';
+  if (!error || typeof error !== 'object' || !('code' in error)) return errorMessage(error);
+  if (error.code === 'PGRST202') return 'Chức năng đặt chuyến chưa được triển khai.';
+  if (error.code === 'PT404') return 'Không tìm thấy yêu cầu hoặc chuyến đi này. Hãy tải lại danh sách.';
+  if (error.code === 'PT403' && 'message' in error) {
+    if (error.message === 'Not eligible') return 'Hồ sơ sinh viên chưa được xác minh. Hãy kiểm tra mục Tài khoản.';
+    if (error.message === 'Driver required') return 'Hãy kiểm tra quyền tài xế và thông tin xe trong mục Tài khoản.';
+    if (error.message === 'Account locked') return 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
   }
   return errorMessage(error);
 }
+
+const addressErrors: Record<string, string> = {
+  MAP_NOT_CONFIGURED: 'Tìm địa chỉ chưa được cấu hình. Bạn vẫn có thể chọn điểm dừng bên dưới.',
+  MAP_INVALID_KEY: 'Chưa thể tìm địa chỉ trên VietMap. Hãy chọn điểm dừng trên tuyến.',
+  MAP_QUOTA: 'VietMap đang giới hạn lượt tìm địa chỉ. Hãy thử lại sau ít phút hoặc chọn điểm dừng.',
+  AUTH_REQUIRED: 'Vui lòng đăng nhập lại.',
+  ACCESS_DENIED: 'Tài khoản chưa đủ điều kiện tìm địa chỉ đặt chuyến.',
+  NOT_IMPLEMENTED: 'Chức năng tìm địa chỉ chưa được triển khai.',
+  PROFILE_REQUIRED: 'Cần tải hồ sơ trước khi tìm địa chỉ.',
+  INVALID_INPUT: 'Địa chỉ tìm kiếm chưa hợp lệ.',
+};
+
 async function mapRequest<T>(body: Record<string, unknown>, output: z.ZodType<T>): Promise<T> {
   const { supabase } = await import('../../lib/supabase');
   const { data, error } = await supabase.functions.invoke('bookings', { body });
@@ -112,19 +121,11 @@ async function mapRequest<T>(body: Record<string, unknown>, output: z.ZodType<T>
       try {
         const parsed = z.object({ error: z.object({ code: z.string() }) }).parse(await error.context.json());
         code = parsed.error.code;
-      } catch { /* Use a safe message below. */ }
+      } catch {
+        // Phản hồi không phải JSON sẽ dùng thông báo chung bên dưới.
+      }
     }
-    const messages: Record<string, string> = {
-      MAP_NOT_CONFIGURED: 'Tìm địa chỉ chưa được cấu hình. Bạn vẫn có thể chọn điểm dừng bên dưới.',
-      MAP_INVALID_KEY: 'VietMap từ chối key tìm địa chỉ. Hãy báo người phụ trách backend hoặc chọn điểm dừng.',
-      MAP_QUOTA: 'VietMap đang giới hạn lượt tìm địa chỉ. Hãy thử lại sau ít phút hoặc chọn điểm dừng.',
-      MAP_UNAVAILABLE: 'Không tìm được địa chỉ lúc này. Hãy thử lại hoặc chọn điểm dừng.',
-      AUTH_REQUIRED: 'Vui lòng đăng nhập lại.', ACCESS_DENIED: 'Bạn chưa đủ điều kiện tìm địa chỉ đặt chuyến.',
-      NOT_IMPLEMENTED: 'Backend tìm địa chỉ Booking chưa được triển khai.',
-      PROFILE_REQUIRED: 'Cần tải hồ sơ trước khi tìm địa chỉ.', INVALID_INPUT: 'Địa chỉ tìm kiếm chưa hợp lệ.',
-      SERVER_ERROR: 'Backend tìm địa chỉ Booking chưa xử lý được yêu cầu. Hãy thử lại hoặc chọn điểm dừng.',
-    };
-    throw new Error('BOOKING:' + (messages[code] ?? 'Không gọi được tìm địa chỉ Booking. Kiểm tra triển khai backend hoặc chọn điểm dừng.'));
+    throw new Error('BOOKING:' + (addressErrors[code] ?? 'Chưa tìm được địa chỉ. Hãy thử lại hoặc chọn điểm dừng trên tuyến.'));
   }
   return output.parse(data);
 }

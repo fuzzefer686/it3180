@@ -1,6 +1,6 @@
 # Người 1 — Lead: giúp team chạy được và ghép code
 
-Team đều là sinh viên năm 3. Lead cũng cần hiểu từng bước; không cần dựng hệ thống phức tạp ngay. Phần đăng nhập/hồ sơ nghiệp vụ do người 2 phụ trách.
+Phụ trách cấu hình, mã dùng chung, kiểm thử tự động và tích hợp. Xem [quy trình Supabase](../docs/supabase-workflow.md) khi thay đổi cơ sở dữ liệu.
 
 ## Việc đầu tiên
 
@@ -19,20 +19,9 @@ Không cần viết hộ hết module. Nếu owner kẹt, giúp xác định thi
 
 ## Những điều phải kiểm tra
 
-- Login không đồng nghĩa đã có hồ sơ/ví; backend ứng dụng hiện chưa có.
+- Kiểm tra tạo hồ sơ lúc đăng ký và cấp điểm đúng một lần khi tạo ví.
 - User thường không tự sửa role/giá/số dư; server kiểm tra quyền. Admin đầu tiên phải có cách cấp tin cậy riêng, seed hiện không cấp admin.
 - Booking chỉ nhận một khách; ví phải chống trả trùng và thay đổi dở dang. Xem ví dụ transaction/idempotency trong [giải thích công cụ](07-tech-stack.md).
 - GitHub tự test trước merge; Pages tự build/deploy frontend từ các nhánh đã bật trên Dashboard. Database/backend Supabase cập nhật riêng sau review. Dev ổn mới PR dev → main, không force push nhánh chung.
 
 Xem [checklist lead](09-checklist-lead.md) khi cần theo dõi việc cần làm.
-
-## Prompt gửi Agent
-
-```text
-Tôi là người 1/Lead trong nhóm CNPM gồm sinh viên năm 3, ít kinh nghiệm.
-Đọc README, contracts, workflow Supabase và kế hoạch này.
-Chỉ làm từng task nhỏ được giao; giải thích mục đích, lệnh ở đâu, kết quả và cách test bằng từ đơn giản.
-Giữ stack hiện có; tôi phụ trách config/code chung/CI/tích hợp, Auth nghiệp vụ thuộc người 2.
-Team phải chốt schema và quyền trước khi tạo bảng/migration.
-Không tự sửa module khác, push/deploy, tạo project hoặc bật billing.
-```

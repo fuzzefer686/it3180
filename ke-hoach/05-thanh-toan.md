@@ -1,6 +1,6 @@
 # Người 5 — Ví điểm demo và giao dịch
 
-Team là sinh viên năm 3. Làm từng task nhỏ, đọc [workflow](../docs/supabase-workflow.md) để biết chạy app và giao code. Đây là kế hoạch cần triển khai; chưa có bảng/API ứng dụng.
+[Cách thử ví điểm](../HUONG_DAN_NGUOI_5.md) · [Quy trình Supabase](../docs/supabase-workflow.md)
 
 **Mục tiêu:** làm đầy đủ luồng trả chuyến, thu nhập và lịch sử bằng điểm ảo; không đụng đến tiền thật.
 
@@ -52,20 +52,3 @@ Test đủ điểm, thiếu điểm, bấm hai lần, hai giao dịch đồng th
 Thứ tự: ví/cấp điểm mẫu → trả điểm theo Booking → lịch sử và test. Reviewer: người 1; người 4 kiểm tra giá/trạng thái. Nhóm tự chốt ngày theo tiến độ.
 
 Viết ngắn sơ đồ chuyển điểm và test đã chạy. Cần giải thích được số dư, transaction và chống trả hai lần.
-
-## Prompt gửi Agent
-
-```text
-Team tôi là sinh viên năm 3, ít kinh nghiệm.
-Chỉ làm task nhỏ được giao; giải thích từ lạ, mục đích, cách làm và kết quả test để tôi hiểu.
-Tôi là người 5.
-Đọc README.md, docs/contracts.md, docs/supabase-workflow.md và ke-hoach/05-thanh-toan.md.
-Với task tôi giao tiếp theo, làm giao diện/backend/test ví điểm demo bằng Supabase Postgres/RPC.
-Thống nhất bảng và quyền truy cập và ranh giới transaction/constraints/idempotency rồi viết migration, không để client ghi balance/ledger.
-Cấp 1.000.000 điểm/user đúng một lần; thêm 100.000 điểm theo requestId, cùng request chỉ cấp một lần.
-Chỉ khách đã xác minh của Booking COMPLETED được trả; quyền/status từ 2, giá/phí server từ 4.
-Transaction kiểm tra đủ điểm và trừ/cộng/ghi phí/payment/ledger nguyên tử; concurrent/retry không âm ví hoặc thanh toán trùng.
-Không tiền thật/PayOS/rút điểm.
-Test thiếu điểm, sai quyền, retry, concurrent và rollback trên Supabase local Docker; không cloud thật trong CI.
-Giải thích ngắn để tôi học, không tự sửa module khác hoặc deploy cloud.
-```

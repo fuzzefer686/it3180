@@ -48,10 +48,10 @@ export function TripsPage() {
       <div className="hero-copy">
         <span className="eyebrow"><Bike size={16}/> Ghép xe máy cho sinh viên</span>
         <h1 id="search-title">Cùng đường.<br/><span>Cùng về.</span></h1>
-        <p>Tìm người bạn đồng hành tin cậy cho hành trình về quê hoặc tới trường theo lộ trình xe máy rõ ràng.</p>
+        <p>Bạn về quê ngày nào? Chọn ngày đi và nơi muốn đến để tìm người cùng đường.</p>
         <div className="hero-trust-row">
-          <span><CheckCircle2 size={15}/> Hồ sơ sinh viên duyệt</span>
-          <span><Route size={15}/> Lộ trình VietMap xe máy</span>
+          <span><CheckCircle2 size={15}/> Một khách mỗi chuyến</span>
+          <span><Route size={15}/> Bản đồ VietMap</span>
         </div>
         <a className="hero-link" href="#trip-search">Bạn muốn về đâu? <ArrowRight size={18}/></a>
       </div>
@@ -66,10 +66,10 @@ export function TripsPage() {
             alt="Hai bạn sinh viên đội mũ bảo hiểm đi cùng xe máy trên đường quê"
             fetchPriority="high"
           />
-          <span className="hero-photo-badge"><ShieldCheck size={15}/> Đón & trả linh hoạt dọc các điểm dừng</span>
+          <span className="hero-photo-badge"><ShieldCheck size={15}/> Có thể xuống giữa tuyến</span>
         </div>
         <div className="hero-photo-foot">
-          <span>Định tuyến xe máy chuẩn trên VietMap</span>
+          <span>Tính điểm theo đoạn bạn đi</span>
           <span className="status-pill amber">5.000 điểm / km</span>
         </div>
       </div>
@@ -124,8 +124,8 @@ export function TripsPage() {
 
     <div className="trip-toolbar">
       <div className="trip-toolbar-title">
-        <h2>{searched ? 'Kết quả lọc theo lộ trình' : 'Chuyến xe sắp khởi hành'}</h2>
-        <p className="trip-muted">Xem lộ trình chi tiết trên bản đồ VietMap và chọn đoạn đón trả phù hợp.</p>
+        <h2>{searched ? 'Kết quả tìm chuyến' : 'Chuyến xe sắp khởi hành'}</h2>
+        <p className="trip-muted">Mở một chuyến để xem bản đồ và chọn điểm đón, điểm trả.</p>
       </div>
       <div className="trip-toolbar-actions">
         {searched && (
@@ -147,13 +147,13 @@ export function TripsPage() {
     <section className="ride-guide" aria-labelledby="guide-title">
       <div className="guide-intro">
         <div className="guide-icon"><ShieldCheck size={26}/></div>
-        <h2 id="guide-title">Một chuyến đi.<br/>Một người đồng hành.</h2>
-        <p>Chọn tuyến phù hợp, kiểm tra khoảng cách từng chặng và đợi tài xế xác nhận trước khi lên đường.</p>
+        <h2 id="guide-title">Cách đặt chuyến</h2>
+        <p>Sau khi gửi yêu cầu, bạn có thể theo dõi phản hồi của tài xế ở mục Chuyến của tôi.</p>
       </div>
       <div className="guide-details">
-        <details open><summary>Không cần đi hết cả tuyến <ChevronDown size={18}/></summary><p>Bạn có thể chọn điểm đón và xuống tại bất kỳ điểm dừng nào dọc tuyến xe máy tài xế đã đăng.</p></details>
-        <details><summary>Gửi yêu cầu có giữ chỗ không? <ChevronDown size={18}/></summary><p>Yêu cầu vào hàng chờ, chưa giữ chỗ. Tài xế chọn một người đi cùng phù hợp và gửi xác nhận.</p></details>
-        <details><summary>Khi nào hàng chờ đóng? <ChevronDown size={18}/></summary><p>Chuyến ngừng nhận yêu cầu mới trước giờ đi 30 phút. Bạn có thể rút yêu cầu đang chờ mà không mất điểm.</p></details>
+        <details open><summary>Không cần đi hết cả tuyến <ChevronDown size={18}/></summary><p>Ví dụ, với tuyến Hà Nội – Phủ Lý – Ninh Bình, bạn có thể lên xe ở Phủ Lý và xuống ở Ninh Bình.</p></details>
+        <details><summary>Gửi yêu cầu có giữ chỗ không? <ChevronDown size={18}/></summary><p>Chưa. Tài xế chọn một người trong danh sách chờ. Bạn có chỗ khi tài xế xác nhận.</p></details>
+        <details><summary>Có thể gửi yêu cầu đến khi nào? <ChevronDown size={18}/></summary><p>Chuyến ngừng nhận yêu cầu mới trước giờ đi 30 phút. Bạn có thể rút yêu cầu đang chờ mà không mất điểm.</p></details>
       </div>
     </section>
   </div>;

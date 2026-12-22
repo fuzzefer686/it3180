@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* Về Cùng — Cobalt Transit & Signal Tangerine (UI/UX Pro Max Design System)
-   Layers: header 10, mobile navigation 20, skip link 30. */
+/* Thứ tự lớp phủ: đầu trang 10, điều hướng di động 20, liên kết bỏ qua 30. */
 :root {
   font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   font-synthesis: none;
@@ -86,7 +85,7 @@
   --shadow-accent: 0 10px 24px -4px rgba(251, 146, 60, 0.28);
 }
 
-/* Motion Choreography Keyframes */
+/* Chuyển động */
 @keyframes vcFadeSlideUp {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
@@ -108,7 +107,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 p { line-height: 1.62; }
 img { max-width: 100%; display: block; }
 
-/* App Shell & Navigation */
+/* Điều hướng */
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
 .skip-link { position: fixed; top: -90px; left: 16px; padding: 12px 20px; background: var(--surface); color: var(--text); z-index: 30; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-weight: 600; }
 .skip-link:focus { top: 12px; }
@@ -139,7 +138,7 @@ img { max-width: 100%; display: block; }
 .page-container:focus { outline: none; }
 .page-container > * { animation: vcFadeSlideUp 320ms var(--ease-out) both; }
 
-/* Semantic Status Pills */
+/* Nhãn trạng thái */
 .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.3; width: fit-content; border: 1px solid transparent; }
 .status-pill.teal { background: var(--tint); color: var(--accent-text); border-color: var(--tint-strong); }
 .status-pill.emerald { background: var(--success-bg); color: var(--success-text); border-color: var(--success-line); }
@@ -147,7 +146,7 @@ img { max-width: 100%; display: block; }
 .status-pill.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line); }
 .status-pill.neutral { background: var(--soft); color: var(--muted); border-color: var(--line-subtle); }
 
-/* Buttons & Interactive Primitives */
+/* Nút */
 .button { border: 1px solid transparent; border-radius: 12px; padding: 11px 20px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; min-height: 44px; white-space: nowrap; transition: transform 150ms var(--ease-out), background 180ms ease, border-color 180ms ease, box-shadow 200ms ease, color 180ms ease; }
 .button.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 12px -2px rgba(29, 78, 216, 0.28); }
 .button.primary:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(29, 78, 216, 0.34); }
@@ -162,7 +161,7 @@ img { max-width: 100%; display: block; }
 .text-button, .text-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 0; font-size: 13.5px; font-weight: 600; color: var(--accent-text); border: 0; background: transparent; white-space: nowrap; }
 .text-button:hover:not(:disabled), .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-/* Notices & Alerts */
+/* Thông báo */
 .form-error { font-size: 13px; font-weight: 500; color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-line); border-radius: 12px; padding: 11px 14px; line-height: 1.55; animation: vcFadeSlideUp 220ms var(--ease-out) both; }
 .form-notice { font-size: 13px; font-weight: 500; color: var(--success-text); background: var(--success-bg); border: 1px solid var(--success-line); border-radius: 12px; padding: 11px 14px; line-height: 1.55; animation: vcFadeSlideUp 220ms var(--ease-out) both; }
 .notice { display: flex; gap: 14px; align-items: center; padding: 16px 20px; background: var(--tint); border: 1px solid var(--tint-strong); border-radius: 16px; color: var(--text); font-size: 13.5px; line-height: 1.6; }
@@ -176,7 +175,7 @@ img { max-width: 100%; display: block; }
 .notice.success { background: var(--success-bg); border-color: var(--success-line); color: var(--success-text); }
 .notice.success > svg, .notice.success .text-button { color: var(--success-text); }
 
-/* Trips Hero & Floating Search Dock */
+/* Tìm chuyến */
 .search-hero { display: grid; grid-template-columns: .98fr 1.02fr; align-items: center; gap: 40px; padding: 36px 0 24px; }
 .hero-copy { padding: 4px 0 12px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: var(--tint); border: 1px solid var(--tint-strong); font-size: 12.5px; font-weight: 600; color: var(--accent-text); }
@@ -219,7 +218,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .destination-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; font-size: 12.5px; font-weight: 600; background: var(--bg); border: 1px solid var(--line-subtle); border-radius: 999px; color: var(--muted); transition: all 160ms var(--ease-out); }
 .destination-chip:hover, .destination-chip.selected { color: var(--accent-text); background: var(--tint); border-color: var(--accent); }
 
-/* Community Guide Accordion */
+/* Hướng dẫn đặt chuyến */
 .ride-guide { margin: 36px 0 56px; padding: 28px 32px; background: var(--tint); border: 1px solid var(--tint-strong); border-radius: 22px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; }
 .guide-intro { display: grid; grid-template-columns: 50px 1fr; column-gap: 16px; align-content: start; }
 .guide-icon { width: 50px; height: 50px; background: var(--surface); border: 1px solid var(--tint-strong); color: var(--accent-text); border-radius: 14px; display: grid; place-items: center; box-shadow: var(--shadow-sm); }
@@ -234,13 +233,13 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .guide-details details[open] summary svg { transform: rotate(180deg); color: var(--accent-text); }
 .guide-details details p { padding-top: 8px; max-width: 520px; font-size: 13.5px; color: var(--muted); }
 
-/* Inner Pages Common */
+/* Tiêu đề trang */
 .inner-page { padding: 34px 0 64px; }
 .page-heading { margin-bottom: 26px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
 .page-heading h1 { font-size: clamp(27px, 3vw, 34px); line-height: 1.22; letter-spacing: -.9px; font-weight: 800; }
 .page-heading p { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 580px; }
 
-/* My Rides / Bookings */
+/* Chuyến của tôi */
 .journey-toolbar { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
 .segmented-control { display: inline-flex; background: var(--soft); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 4px; gap: 4px; }
 .segmented-control button { background: transparent; border: 0; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; font-size: 13.5px; color: var(--muted); font-weight: 600; transition: all 200ms var(--ease-out); }
@@ -292,7 +291,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .etiquette-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
 .etiquette-list svg { color: var(--success-text); margin-top: 2px; }
 
-/* Simulated Point Wallet — Cobalt Gradient Hero Bento */
+/* Ví điểm */
 .wallet-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: stretch; }
 .balance-panel { padding: 30px; background: var(--hero-card-bg); color: var(--hero-card-text); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 22px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; justify-content: space-between; }
 .balance-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
@@ -346,7 +345,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .transaction-amount .delta.negative { color: var(--danger); }
 .payment-box .form-input input { width: 100%; border: 0; background: transparent; color: var(--text); font-size: 14px; outline: none; }
 
-/* Auth, Profile & Admin Workspace */
+/* Tài khoản */
 .account-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; align-items: start; }
 .account-panel { padding: 30px; border: 1px solid var(--line-subtle); background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-sm); min-width: 0; }
 .account-panel > h2 { font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
@@ -369,7 +368,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .signup-feedback .text-button { margin-left: 0; margin-top: 6px; }
 .field-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-/* Member Identity & Verification */
+/* Trạng thái hồ sơ */
 .profile-identity { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line-subtle); }
 .profile-identity > div { min-width: 0; }
 .profile-identity h2, .admin-user strong { overflow-wrap: anywhere; }
@@ -392,7 +391,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .review-note-box { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber-text); font-size: 13px; }
 .profile-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
-/* Profile Form Editor */
+/* Cập nhật hồ sơ */
 .profile-editor { border-top: 1px solid var(--line-subtle); margin-top: 24px; padding-top: 24px; }
 .profile-editor h2 { font-size: 18px; font-weight: 700; }
 .profile-editor fieldset { display: grid; gap: 16px; border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -402,7 +401,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .checkbox-field { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .checkbox-field input { width: 18px; height: 18px; accent-color: var(--accent); }
 
-/* Editorial Trust Story */
+/* Hướng dẫn bên cạnh hồ sơ */
 .account-story { overflow: hidden; border-radius: 20px; background: var(--surface); border: 1px solid var(--line-subtle); box-shadow: var(--shadow-sm); }
 .account-story img { height: 230px; width: 100%; object-fit: cover; object-position: 65% center; }
 .account-story-body { padding: 24px 26px 26px; }
@@ -413,7 +412,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .trust-points li { display: flex; align-items: center; gap: 9px; font-weight: 500; }
 .trust-points svg { color: var(--success-text); }
 
-/* Admin Review Workspace */
+/* Duyệt hồ sơ */
 .admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
 .admin-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 24px; align-items: start; }
 .admin-queue { background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-sm); }
@@ -426,7 +425,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .76; }
 .admin-decision-group { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-subtle); display: grid; gap: 10px; }
 .admin-decision-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 
-/* Skeletons & Footer */
+/* Trạng thái tải và chân trang */
 .content-skeleton { padding: 32px 20px; display: grid; gap: 14px; }
 .content-skeleton div { background: var(--soft); height: 22px; border-radius: 10px; animation: pulse-soft 1.6s ease-in-out infinite; }
 .content-skeleton div:first-child { width: 52%; height: 32px; }

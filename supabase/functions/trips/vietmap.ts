@@ -5,8 +5,7 @@ import { decodeTripPolyline, encodeTripPolyline } from '../../../shared/trip-pol
 import { TripError, mapError, mapKeyError, mapQuotaError, tripError } from '../../../shared/trip-errors.ts';
 import { validateStops } from '../../../shared/trip-schemas.ts';
 
-// Ghi log nguyên nhân thật để Dashboard Logs chỉ ra được lỗi, nhưng không bao giờ ghi URL/khoá.
-// Kèm dấu vân tay (độ dài + 12 ký tự SHA-256) để đối chiếu khoá đang dùng với key thật.
+// Dùng độ dài và tiền tố SHA-256 để đối chiếu khóa mà không ghi khóa vào log.
 async function logVietmapFailure(
   kind: string, path: string, detail: string, key: string, query?: string,
 ): Promise<void> {
@@ -66,9 +65,7 @@ const suggestionSchema = z.object({
   display: z.string().min(1).max(300),
 });
 
-// autocomplete/v4 hay treo 504 (nginx upstream timeout ~5 giây) khi VietMap tải cao, trong khi
-// autocomplete/v3 trả nhanh và cùng trường ref_id/display. Gọi song song và lấy bản về trước để
-// người dùng không phải chờ ngưỡng timeout của nginx; bản thua bị huỷ để không tốn thêm hạn mức.
+// v4 đôi khi trả 504. Cả hai phiên bản đều có ref_id và display nên dùng phản hồi thành công đầu tiên.
 async function requestPlaces(text: string, key: string): Promise<unknown> {
   const cancel = new AbortController();
   const attempts = [
@@ -88,8 +85,7 @@ async function requestPlaces(text: string, key: string): Promise<unknown> {
   }
 }
 
-// Cache ngắn theo isolate: gõ cùng một địa chỉ nhiều lần (kể cả gõ lại sau khi xoá)
-// không cần gọi VietMap lần nữa, giảm hẳn khả năng gặp 504.
+// Mỗi phiên chạy của hàm có bộ nhớ đệm riêng.
 const placeCache = new Map<string, { at: number; items: PlaceSuggestion[] }>();
 const PLACE_CACHE_TTL_MS = 5 * 60 * 1000;
 const PLACE_CACHE_MAX_ENTRIES = 200;

@@ -41,7 +41,7 @@ export function PlaceSearch({ label, value, onChange }: Props) {
       } finally {
         if (active) setBusy(false);
       }
-      // Gõ liền 6-8 ký tự không nên tạo 6-8 lời gọi VietMap: chờ 600ms mới tìm.
+      // Chờ người dùng ngừng gõ trước khi gọi VietMap.
     }, 600);
     return () => {
       active = false;

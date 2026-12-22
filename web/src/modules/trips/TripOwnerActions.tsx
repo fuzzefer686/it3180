@@ -17,7 +17,7 @@ export function TripOwnerActions({ trip, canDrive, busy, onStatusChange }: TripO
 
   return <div className="trip-panel">
     <h2>Quản lý chuyến</h2>
-    <p className="trip-muted">Bạn là tài xế đăng chuyến này. Cập nhật trạng thái đúng thời điểm thực tế.</p>
+    <p className="trip-muted">{trip.status === 'OPEN' ? 'Bắt đầu chuyến khi bạn xuất phát.' : 'Nếu có khách, hãy xác nhận đã trả khách trước khi kết thúc chuyến.'}</p>
     <div className="trip-actions trip-owner-actions">
       {trip.status === 'OPEN' && <>
         <button className="button primary" type="button" disabled={busy || !canDrive} onClick={() => void onStatusChange('start')}>
@@ -49,7 +49,7 @@ export function TripOwnerActions({ trip, canDrive, busy, onStatusChange }: TripO
       }}>
         <label className="trip-field">
           <span>Lý do hủy</span>
-          <textarea required maxLength={500} placeholder="Ghi rõ lý do để minh bạch lịch sử chuyến…" value={reason} disabled={busy}
+          <textarea required maxLength={500} placeholder="Vì sao bạn hủy chuyến?" value={reason} disabled={busy}
             onChange={event => setReason(event.target.value)} />
         </label>
         <div className="trip-actions">

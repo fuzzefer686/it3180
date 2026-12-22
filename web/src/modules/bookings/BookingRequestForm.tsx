@@ -3,10 +3,10 @@ import type { TripDetails } from '../../../../shared/trips';
 import type { RouteStop } from '../../../../shared/contracts';
 import { useSession } from '../auth/SessionProvider';
 import { BookingAddressSearch } from './BookingAddressSearch';
-import { bookingError, requestRide, type Booking, type BookingPlace } from './booking-api';
+import { bookingError, bookingStatusLabels, requestRide, type Booking, type BookingPlace } from './booking-api';
 
 const RouteMap = lazy(() => import('../trips/RouteMap').then(module => ({ default: module.RouteMap })));
-// This is proximity by coordinates, not a walking route or walking duration.
+// Khoảng cách đường chim bay chỉ dùng để gợi ý điểm hẹn.
 function straightDistance(a: BookingPlace, b: RouteStop): number {
   const radians = Math.PI / 180;
   const lat = (b.latitude - a.latitude) * radians;
@@ -42,14 +42,13 @@ export function BookingRequestForm({ trip, onCreated }: { trip: TripDetails; onC
       for (let j = i + 1; j < trip.stops.length; j++) {
         const startDistance = straightDistance(origin, trip.stops[i]);
         const endDistance = straightDistance(destination, trip.stops[j]);
-        // A UI suggestion radius only; not a promise that the road is walkable.
         if (startDistance > 2000 || endDistance > 2000) continue;
         if (!best || startDistance + endDistance < best.score) best = { pickup: i, dropoff: j, score: startDistance + endDistance };
       }
     }
-    if (!best) { setSuggestion('Không có cặp điểm dừng đúng chiều trong bán kính gợi ý 2 km ở cả hai đầu. Hãy tìm chuyến khác hoặc tự chọn điểm hẹn bạn có thể tới.'); return; }
+    if (!best) { setSuggestion('Không có cặp điểm đón và trả đúng chiều trong phạm vi 2 km. Hãy tự chọn điểm hẹn hoặc tìm chuyến khác.'); return; }
     setPickup(best.pickup); setDropoff(best.dropoff);
-    setSuggestion('Đã đề xuất cặp điểm dừng gần địa chỉ và đúng chiều tuyến. Hãy kiểm tra vị trí và xác nhận điểm hẹn.');
+    setSuggestion('Hãy kiểm tra lại hai điểm hẹn được gợi ý.');
   }
   const start = trip.stops[pickup]; const end = trip.stops[dropoff];
   const distance = end.distanceFromStartMeters - start.distanceFromStartMeters;
@@ -86,7 +85,7 @@ export function BookingRequestForm({ trip, onCreated }: { trip: TripDetails; onC
       </div>
       <button type="button" className="button secondary" onClick={suggestStops}>Gợi ý điểm hẹn gần địa chỉ</button>
       {suggestion && <p role="status" className="notice">{suggestion}</p>}
-      <p className="booking-muted">Gợi ý dùng khoảng cách đường thẳng tối đa 2 km, không phải quãng đường đi bộ. Bạn cần tự kiểm tra đường tới điểm hẹn và nơi dừng xe an toàn.</p>
+      <p className="booking-muted">Chỉ gợi ý các điểm cách địa chỉ tối đa 2 km theo đường thẳng. Hãy kiểm tra đường đi bộ và chỗ dừng xe trước khi hẹn.</p>
       <h3>2. Kiểm tra và chọn điểm hẹn thực tế</h3>
       <div className="booking-grid">
         <label className="booking-field"><span>Điểm đón trên tuyến</span><select value={pickup} onChange={event => {
@@ -100,15 +99,15 @@ export function BookingRequestForm({ trip, onCreated }: { trip: TripDetails; onC
         {origin && <> — cách địa chỉ đi khoảng {meters(straightDistance(origin, start))} theo đường thẳng</>}</p>
       <p><strong>Trả:</strong> {end.label} ({end.latitude}, {end.longitude})
         {destination && <> — cách địa chỉ đến khoảng {meters(straightDistance(destination, end))} theo đường thẳng</>}</p>
-      <p>Đoạn ngồi xe: <strong>{meters(distance)}</strong>. Giá dự kiến: <strong>{(distance * 5).toLocaleString('vi-VN')} điểm demo</strong>.</p>
-      <p className="booking-muted">Backend kiểm tra lại điểm dừng và chốt giá khi tài xế nhận yêu cầu. Gửi yêu cầu chưa giữ chỗ.</p>
+      <p>Quãng đường: <strong>{meters(distance)}</strong>. Giá dự kiến: <strong>{(distance * 5).toLocaleString('vi-VN')} điểm demo</strong>.</p>
+      <p className="booking-muted">Chỗ ngồi và số điểm được xác nhận khi tài xế nhận bạn.</p>
       <label className="booking-consent"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} />
         Tôi đồng ý tới điểm đón và xuống tại điểm trả đã chọn, không yêu cầu đón tận địa chỉ vừa nhập.</label>
       <button type="button" className="button primary" disabled={!agreed || !available || distance <= 0 || busy} onClick={() => void submit()}>
         {busy ? 'Đang gửi…' : 'Gửi yêu cầu đi cùng'}</button>
     </fieldset>
     {!available && !result && <p className="notice">{unavailableReason}</p>}
-    {error && <p role="alert" className="form-error">{error} Nếu chưa rõ lần gửi đã thành công chưa, giữ nguyên điểm hẹn rồi thử lại hoặc tải danh sách của bạn.</p>}
-    {result && <p role="status" className="notice">Đã nhận kết quả yêu cầu: {result.status}. Xem ở mục “Yêu cầu của tôi”; không tạo yêu cầu trùng.</p>}
+    {error && <p role="alert" className="form-error">{error} Kiểm tra mục Chuyến của tôi trước khi gửi lại.</p>}
+    {result && <p role="status" className="notice">{bookingStatusLabels[result.status]}. Xem chi tiết ở mục Chuyến của tôi.</p>}
   </section>;
 }

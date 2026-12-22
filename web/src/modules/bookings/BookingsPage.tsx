@@ -1,7 +1,7 @@
 import { PushButton } from './BookingNotifications';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Bike, CalendarDays, CheckCircle2, Clock3, ShieldAlert, Ticket } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Bike, CheckCircle2, Clock3, ShieldAlert, Ticket } from 'lucide-react';
 import { useSession } from '../auth/SessionProvider';
 import { BookingList } from './BookingList';
 import { DriverBookingList } from './DriverBookingList';
@@ -21,7 +21,7 @@ export function BookingsPage() {
     <header className="page-heading">
       <div>
         <h1>Chuyến của tôi</h1>
-        <p>Hẹn đi cùng, theo dõi xác nhận từ tài xế và xem lại những hành trình đã đi.</p>
+        <p>{driverView ? 'Xem yêu cầu và chọn người đi cùng.' : 'Theo dõi yêu cầu đã gửi và xem lại các chuyến đã đi.'}</p>
       </div>
       <span className="status-pill teal">{driverView ? 'Yêu cầu gửi tới chuyến của tôi' : 'Yêu cầu đi cùng'}</span>
     </header>
@@ -45,49 +45,33 @@ export function BookingsPage() {
           ))}
         </div>
 
-        {loading ? (
+        {loading || !user ? (
           <div className="content-skeleton" role="status" aria-label="Đang tải phiên đăng nhập"><div/><div/><div/></div>
-        ) : user && driverView ? (
+        ) : driverView ? (
           <DriverBookingList key={user.id + ':' + filter} group={bookingGroups[filter]} />
-        ) : user ? (
-          <BookingList key={user.id + ':' + filter} group={bookingGroups[filter]} embedded />
         ) : (
-          <div className="empty-state">
-            <div className="empty-icon">
-              {filter === 'Đang chờ' ? <Clock3 size={32}/> : <CalendarDays size={32}/>}
-            </div>
-            <h2>
-              {!user ? 'Chuyến đi của bạn ở đây' : filter === 'Lịch sử' ? 'Xem lại những chuyến đã đi' : filter === 'Sắp đi' ? 'Theo dõi chuyến sắp tới' : 'Theo dõi yêu cầu đi cùng'}
-            </h2>
-            <p>
-              {!user
-                ? 'Đăng nhập để quản lý yêu cầu đi cùng và các chuyến xe bạn cầm lái.'
-                : 'Chức năng quản lý chuyến chưa sẵn sàng. Hiện chưa thể tải hoặc cập nhật danh sách chuyến.'}
-            </p>
-            <div className="trip-actions">
-              <Link className="button primary" to={user ? '/chuyen-di' : '/tai-khoan'}>
-                {user ? 'Tìm chuyến' : 'Đăng nhập'}<ArrowRight size={17}/>
-              </Link>
-              {user && <Link className="button secondary" to="/chuyen-di/cua-toi">Xem chuyến tôi cầm lái</Link>}
-            </div>
-          </div>
+          <BookingList key={user.id + ':' + filter} group={bookingGroups[filter]} embedded />
         )}
       </section>
 
       <aside className="journey-aside" aria-label="Hướng dẫn đi cùng">
         <div className="journey-help">
           <span className="help-icon"><Clock3 size={20}/></span>
-          <h2>{historyView && <Clock3 size={17} aria-hidden="true"/>} Chờ xác nhận rồi hãy đi</h2>
-          <p>Gửi yêu cầu chưa có nghĩa là bạn đã có chỗ. Hãy kiểm tra xác nhận từ tài xế trước giờ khởi hành ít nhất 30 phút.</p>
+          <h2>{historyView && <Clock3 size={17} aria-hidden="true"/>} {driverView ? 'Nhận khách' : 'Chờ tài xế xác nhận'}</h2>
+          <p>{driverView
+            ? 'Mỗi chuyến chỉ nhận một khách. Các yêu cầu còn lại ở danh sách dự phòng.'
+            : 'Gửi yêu cầu trước giờ đi hơn 30 phút. Khi tài xế nhận bạn, chuyến sẽ xuất hiện ở mục Sắp đi.'}</p>
           <div className="help-divider"/>
-          <h3>Đổi kế hoạch đột xuất?</h3>
-          <p>Bạn được rút yêu cầu đang chờ miễn phí. Nếu đã được nhận, hãy hủy sớm trước khi lên xe và ghi rõ lý do.</p>
+          <h3>{driverView ? 'Nếu khách hủy chuyến' : 'Nếu bạn đổi kế hoạch'}</h3>
+          <p>{driverView
+            ? 'Bạn có thể chọn người khác trong danh sách chờ nếu chưa đến giờ đi và chuyến chưa bắt đầu.'
+            : 'Bạn có thể rút yêu cầu đang chờ miễn phí. Nếu tài xế đã nhận, hãy hủy trước khi lên xe và ghi lý do.'}</p>
         </div>
         <div className="journey-help">
           <span className="help-icon"><ShieldAlert size={20}/></span>
           <h3>{historyView && <ShieldAlert size={17} aria-hidden="true"/>} Lưu ý an toàn khi đi cùng</h3>
           <ul className="etiquette-list">
-            <li><CheckCircle2 size={15}/><span>Kiểm tra đúng biển số xe thử nghiệm và tên tài xế trên ứng dụng.</span></li>
+            <li><CheckCircle2 size={15}/><span>{driverView ? 'Xác nhận tên khách và điểm hẹn trước khi đón.' : 'Xác nhận tên tài xế và điểm hẹn trước khi lên xe.'}</span></li>
             <li><CheckCircle2 size={15}/><span>Luôn đội mũ bảo hiểm đạt chuẩn suốt chặng đường.</span></li>
           </ul>
         </div>

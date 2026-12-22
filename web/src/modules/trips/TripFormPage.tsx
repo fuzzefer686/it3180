@@ -16,7 +16,6 @@ interface DraftStop { key: string; place: TripStopInput | null }
 interface Preview { stops: RouteStop[]; route: RouteSnapshot }
 function emptyStop(): DraftStop { return { key: crypto.randomUUID(), place: null }; }
 const MINUTE_MS = 60_000;
-// Làm tròn lên mốc gần nhất để giờ điền sẵn luôn ở tương lai và dễ đọc (13:30, 14:00…).
 function ceilToSlot(milliseconds: number, slotMinutes: number): number {
   const slot = slotMinutes * MINUTE_MS;
   return Math.ceil(milliseconds / slot) * slot;
@@ -34,10 +33,8 @@ export function TripFormPage() {
   const navigate = useNavigate();
   const { user, profile, loading, profileLoading } = useSession();
   const [stops, setStops] = useState<DraftStop[]>(() => [emptyStop(), emptyStop()]);
-  // Chuyến mới: điền sẵn mốc 30 phút kế tiếp và giờ đến +2 giờ để không phải nhập từ đầu.
-  // Chuyến đang sửa: để trống, dữ liệu thật do server trả về.
-  const [departure, setDeparture] = useState(() => (tripId ? '' : defaultSchedule().departure));
-  const [arrival, setArrival] = useState(() => (tripId ? '' : defaultSchedule().arrival));
+  const [schedule, setSchedule] = useState(() => tripId ? { departure: '', arrival: '' } : defaultSchedule());
+  const { departure, arrival } = schedule;
   const [note, setNote] = useState('');
   const [routeVersion, setRouteVersion] = useState(1);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -60,26 +57,34 @@ export function TripFormPage() {
         return;
       }
       setStops(trip.stops.map(stop => ({ key: crypto.randomUUID(), place: { label: stop.label, latitude: stop.latitude, longitude: stop.longitude } })));
-      setDeparture(toVietnamInput(trip.departureTimeMs));
-      setArrival(trip.arrivalTimeMs === null ? '' : toVietnamInput(trip.arrivalTimeMs));
+      setSchedule({
+        departure: toVietnamInput(trip.departureTimeMs),
+        arrival: trip.arrivalTimeMs === null ? '' : toVietnamInput(trip.arrivalTimeMs),
+      });
       setNote(trip.note); setRouteVersion(trip.routeVersion);
       setPreview({ stops: trip.stops, route: trip.route }); setLoaded(true);
     }).catch(err => { if (active) setError(tripErrorText(err)); }).finally(() => { if (active) setInitialLoading(false); });
     return () => { active = false; };
   }, [tripId, user?.id]);
 
-  function selectedStops(): TripStopInput[] {
-    return stops.map(stop => {
-      if (!stop.place) throw new Error('Hãy chọn tất cả điểm dừng từ gợi ý địa chỉ.');
-      return stop.place;
-    });
+  function validateStops(): TripStopInput[] | null {
+    const places: TripStopInput[] = [];
+    for (const stop of stops) {
+      if (!stop.place) {
+        setError('Hãy chọn tất cả điểm dừng từ gợi ý địa chỉ.');
+        return null;
+      }
+      places.push(stop.place);
+    }
+    return places;
   }
+
   function changeStops(next: DraftStop[]) { setStops(next); setPreview(null); setError(''); }
 
   async function previewRoute() {
     setError('');
-    let selected: TripStopInput[];
-    try { selected = selectedStops(); } catch { setError('Hãy chọn tất cả điểm dừng từ gợi ý địa chỉ.'); return; }
+    const selected = validateStops();
+    if (!selected) return;
     setBusy(true);
     try {
       const [result] = await Promise.all([
@@ -93,16 +98,14 @@ export function TripFormPage() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError('');
-    let selected: TripStopInput[];
-    try { selected = selectedStops(); } catch { setError('Hãy chọn tất cả điểm dừng từ gợi ý địa chỉ.'); return; }
+    const selected = validateStops();
+    if (!selected) return;
     const departureTimeMs = fromVietnamInput(departure);
     const arrivalTimeMs = fromVietnamInput(arrival);
-    // Báo đúng lỗi đang có để người dùng biết sửa ô nào, thay vì một câu gộp chung.
     if (!Number.isFinite(departureTimeMs)) {
       setError('Hãy chọn ngày và giờ đi trước khi lưu.'); return;
     }
     if (departureTimeMs <= Date.now() + 30_000) {
-      // Nêu mốc sớm nhất được chọn để người dùng không phải đoán "sau hiện tại" là khi nào.
       setError('Giờ đi đã qua (bây giờ là ' + tripTime(Date.now())
         + '). Hãy chọn giờ muộn hơn, sớm nhất là ' + tripTime(Date.now() + 60_000) + '.'); return;
     }
@@ -172,10 +175,9 @@ export function TripFormPage() {
               <span className="trip-muted">Điểm A là nơi xuất phát, điểm cuối là nơi kết thúc.</span>
             </div>
             <div className="trip-form-grid">
-              <label className="trip-field"><span>Giờ đi (giờ Việt Nam)</span><input type="datetime-local" required min={minNow} value={departure} onChange={event => { setDeparture(event.target.value); setError(''); }} /></label>
-              {/* min chỉ chặn quá khứ. Không dùng departure làm min vì khi giờ đi bị nhập sai (quá xa),
-                  trình duyệt sẽ khoá luôn các ngày sớm hơn ở ô giờ đến và người dùng không sửa lại được. */}
-              <label className="trip-field"><span>Giờ đến dự kiến (giờ Việt Nam)</span><input type="datetime-local" required min={minNow} value={arrival} onChange={event => { setArrival(event.target.value); setError(''); }} /></label>
+              <label className="trip-field"><span>Giờ đi (giờ Việt Nam)</span><input type="datetime-local" required min={minNow} value={departure} onChange={event => { setSchedule({ ...schedule, departure: event.target.value }); setError(''); }} /></label>
+              {/* Giữ min độc lập để người dùng có thể sửa giờ đến khi nhập nhầm giờ đi. */}
+              <label className="trip-field"><span>Giờ đến dự kiến (giờ Việt Nam)</span><input type="datetime-local" required min={minNow} value={arrival} onChange={event => { setSchedule({ ...schedule, arrival: event.target.value }); setError(''); }} /></label>
             </div>
             <label className="trip-field"><span>Ghi chú</span><textarea rows={3} maxLength={1000} placeholder="Ví dụ: Có sẵn 1 mũ bảo hiểm phụ, nhận balo gọn nhẹ…" value={note} onChange={event => setNote(event.target.value)} /></label>
             <div className="trip-actions">
@@ -197,7 +199,7 @@ export function TripFormPage() {
             <div className="trip-preview-placeholder">
               <span className="trip-preview-icon"><Compass size={26}/></span>
               <h2>Xem trước tuyến VietMap</h2>
-              <p className="trip-muted">Sau khi chọn đủ điểm dừng từ gợi ý địa chỉ, bấm “Xem trước tuyến” để kiểm tra đường đi xe máy và khoảng cách từng chặng trước khi lưu.</p>
+              <p className="trip-muted">Chọn đủ điểm dừng rồi bấm “Xem trước tuyến” để kiểm tra từng chặng.</p>
             </div>
           )}
         </aside>

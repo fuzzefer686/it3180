@@ -7,20 +7,19 @@ export { errorMessage } from './errors';
 
 const edgeErrorSchema = z.object({ error: z.object({ code: z.string() }) });
 const edgeMessages: Record<string, string> = {
-  MAP_NOT_CONFIGURED: 'Bản đồ chưa được cấu hình. Hãy liên hệ người phụ trách backend.',
-  MAP_INVALID_KEY: 'VietMap từ chối khoá bản đồ. Hãy báo người phụ trách backend.',
+  MAP_NOT_CONFIGURED: 'Bản đồ chưa được cấu hình. Vui lòng báo quản trị viên.',
+  MAP_INVALID_KEY: 'Không thể kết nối với VietMap. Vui lòng báo quản trị viên.',
   MAP_QUOTA: 'VietMap đang giới hạn số lần tra cứu. Vui lòng thử lại sau ít phút.',
-  MAP_UNAVAILABLE: 'VietMap chưa phản hồi được. Vui lòng thử lại.',
+  MAP_UNAVAILABLE: 'VietMap chưa phản hồi. Vui lòng thử lại.',
   ROUTE_TOO_LARGE: 'Tuyến quá dài. Hãy chia thành chuyến ngắn hơn.',
   INVALID_INPUT: 'Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.',
   AUTH_REQUIRED: 'Vui lòng đăng nhập lại.',
   ACCESS_DENIED: 'Tài khoản không được phép thực hiện thao tác này.',
-  PROFILE_NOT_READY: 'Hồ sơ tài xế hoặc backend chuyến đi chưa sẵn sàng.',
+  PROFILE_NOT_READY: 'Chưa thể xác nhận hồ sơ tài xế. Hãy kiểm tra lại mục Tài khoản.',
   TRIP_CHANGED: 'Chuyến đã thay đổi hoặc không còn được sửa. Hãy tải lại.',
   TRIP_NOT_FOUND: 'Không tìm thấy chuyến đi này.',
 };
 
-// Giữ tên wrapper để các module gọi API qua một boundary có kiểu dữ liệu.
 export async function callFunction<K extends keyof ApiContracts>(
   name: K, input: ApiContracts[K]['input'],
 ): Promise<ApiContracts[K]['output']> {

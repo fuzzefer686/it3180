@@ -1,7 +1,5 @@
 # Làm việc với Supabase — hướng dẫn cho cả team
 
-Team là sinh viên năm 3, chưa có nhiều kinh nghiệm. Bắt đầu bằng một việc nhỏ, chạy được và hiểu được trước khi làm tiếp. Không cần học toàn bộ cách vận hành server ngay.
-
 ## 1. Hiểu app của mình trước
 
 | Phần | Nghĩa đơn giản | Ví dụ Về Cùng |
@@ -15,7 +13,7 @@ Team là sinh viên năm 3, chưa có nhiều kinh nghiệm. Bắt đầu bằng
 
 **Mọi người đều sửa code trên máy.** GitHub giữ code; Supabase giữ tài khoản và database. Gửi code lên GitHub không tự đưa thay đổi lên Supabase.
 
-Nhánh này có RPC Auth/Trip và Edge Function VietMap, dựa trên baseline 7 bảng lấy từ server nhóm. Bản sửa migration chưa được áp dụng lên server; xem [Auth](auth-module.md) và [bàn giao Trip](trips.md). Booking/ví do owner khác tích hợp.
+Các hàm xử lý [hồ sơ](auth-module.md), [chuyến đi](trips.md), đặt chuyến và ví điểm nằm trong `supabase/migrations/`. Xem [danh sách API](contracts.md) để tra cứu theo chức năng.
 
 ## 2. Chọn cách chạy
 
@@ -47,7 +45,7 @@ Ví dụ bạn 4 cần biết user được đặt chuyến hay chưa: trao đ�
 1. **Nhận một task nhỏ.** Ví dụ “hiện lỗi khi login sai”, thay vì “làm hết module Auth”. Task cần ghi kết quả mong đợi và ai review.
 2. **Tạo nhánh riêng từ dev mới nhất.** Nhánh là bản làm việc riêng để bạn sửa mà chưa ảnh hưởng code chung. Lệnh ở [hướng dẫn Git](../ke-hoach/08-github-workflow.md).
 3. **Làm và thử trên máy.** UI có thể gọi server dev; bảng/backend phải thử Supabase local. Đọc kế hoạch phần của mình và [contract](contracts.md) trước.
-4. **Chạy kiểm tra.** UI chưa có Docker: typecheck/build/unit test theo README. Backend: chạy `npm run check` với Docker và thêm test nghiệp vụ.
+4. **Chạy kiểm tra.** Với giao diện, chạy [các bước kiểm tra trước khi gửi](team-onboarding.md#kiểm-tra-trước-khi-gửi). Backend: chạy `npm run check` với Docker và thêm test nghiệp vụ.
 5. **Gửi PR vào dev.** PR là đề nghị ghép code; ghi đã sửa gì, thử thế nào, phần nào chưa làm. Người khác đọc code, góp ý rồi bạn sửa lại.
 6. **Lead ghép code và cập nhật server khi cần.** Nếu chỉ sửa UI thì không cần đưa migration lên database. Nếu sửa bảng/backend thì lead xử lý phần đó sau review.
 7. **Thử cùng nhau trên server dev.** Ví dụ 3 đăng chuyến, 4 đặt chuyến, 5 trả điểm. Bản dev ổn mới gửi PR sang main, là nhánh giữ bản ổn định.
@@ -92,7 +90,7 @@ npm run seed:local
 npm run check
 ```
 
-Mong đợi: các bảng/hàm được tạo lại đúng và test qua. `seed` nghĩa là tạo dữ liệu mẫu; script tạo tài khoản Auth và trigger tự tạo hồ sơ USER/ACTIVE. Không cấp ADMIN hoặc tạo Booking/ví. Dữ liệu mẫu cho phần nghiệp vụ phải được owner bổ sung khi bảng đã có.
+Sau khi chạy, các bảng và hàm được tạo lại và bộ kiểm thử phải qua. `seed:local` tạo tài khoản mẫu. Cơ sở dữ liệu tự tạo hồ sơ khi có tài khoản mới. Tài khoản mẫu không có quyền quản trị.
 
 Gửi migration, code và test cùng một PR. Không sửa file migration đã merge/đã chạy trên server; muốn sửa tiếp thì tạo migration mới. Nếu bị lỗi thứ tự file, trao đổi với lead, không tự bỏ qua lịch sử.
 

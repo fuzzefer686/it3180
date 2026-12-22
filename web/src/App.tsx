@@ -60,7 +60,7 @@ export function App() {
         <Route path="/" element={<Navigate to="/chuyen-di" replace/>}/>
         <Route path="/chuyen-di/*" element={<TripsModule/>}/>
         <Route path="/dat-chuyen" element={<RequireSession><BookingsPage key={locationKey}/></RequireSession>}/>
-        <Route path="/vi-diem" element={<RequireSession><WalletsPage/></RequireSession>}/>
+        <Route path="/vi-diem" element={<RequireSession><WalletsPage key={profile?.uid}/></RequireSession>}/>
         <Route path="/quan-tri" element={<RequireSession admin><AdminPage/></RequireSession>}/>
         <Route path="/tai-khoan" element={<AuthPage/>}/>
         <Route path="*" element={
@@ -74,7 +74,7 @@ export function App() {
     </main>
     <footer className="site-footer">
       <span className="footer-brand">về cùng<span className="footer-dot">.</span></span>
-      <span>Một người bạn đồng hành, một chuyến về quê an tâm hơn.</span>
+      <span>Mỗi chuyến nhận một người đi cùng.</span>
       <span className="status-pill neutral">Ghép xe máy sinh viên</span>
     </footer>
   </div>;

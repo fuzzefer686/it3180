@@ -1,6 +1,4 @@
-# Checklist lead — làm từng bước
-
-Có login/logout và test Auth. Chưa có backend ứng dụng. Mục tiêu là cả nhóm hiểu và thực hành được, không chỉ chạy code do Agent viết.
+# Kiểm tra trước khi tích hợp
 
 ## Trước khi giao task
 
@@ -34,4 +32,4 @@ Dữ liệu mẫu để thử phải ghi rõ là mẫu; không trả success gi�
 
 Đọc [hướng dẫn riêng cho lead](../docs/supabase-lead.md): chọn đúng project → đối chiếu migration → xem trước → áp dụng → thử nhanh → ghi lại phiên bản. Không reset remote hoặc chạy lệnh sửa history để né lỗi.
 
-Bản dev ổn mới PR sang main bằng merge commit; Pages tự build/deploy frontend từ các nhánh đã bật; database/backend Supabase cập nhật riêng. Deadline cũ 10/10 đã qua, nhóm tự chốt lịch mới. Giữ scope một khách/chuyến và điểm demo, không thêm tiền thật.
+Bản dev ổn mới PR sang main bằng merge commit; Pages tự build/deploy frontend từ các nhánh đã bật; database/backend Supabase cập nhật riêng. Giữ scope một khách/chuyến và điểm demo, không thêm tiền thật.

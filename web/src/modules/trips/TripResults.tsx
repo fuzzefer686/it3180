@@ -14,7 +14,7 @@ function TripCard({ trip }: { trip: TripListItem }) {
   const stops = trip.stopLabels.slice(1, -1);
   const [date, hour] = toVietnamInput(trip.departureTimeMs).split('T');
   const isToday = date === toVietnamInput(Date.now()).slice(0, 10);
-  const availability = trip.hasPassenger ? 'Đã có người đồng hành' : 'Chưa nhận khách';
+  const availability = trip.hasPassenger ? 'Đã nhận khách' : 'Chưa nhận khách';
   const status = trip.status === 'OPEN' ? availability : tripStatusText[trip.status];
   const tone = trip.status === 'OPEN' && trip.hasPassenger ? 'amber' : tripStatusTone[trip.status];
 
@@ -100,7 +100,7 @@ export function TripResults({ filters }: { filters: ListTripsInput }) {
     )}
     {!busy && !error && items.length === 0 && (
       <p className="notice">
-        Chưa có chuyến phù hợp trong trang này.{nextCursor ? ' Bạn có thể xem trang tiếp theo.' : ''}
+        Chưa có chuyến phù hợp trên trang này.{nextCursor ? ' Bạn có thể xem trang tiếp theo.' : ''}
       </p>
     )}
     <div className="trip-cards">
