@@ -5,49 +5,12 @@ import { inputSchemas, responseSchemas, ledgerEntrySchema, walletSchema, payment
 import { walletError } from '../../web/src/modules/wallets/wallet-errors';
 
 describe('Người 5 — Quy tắc ví điểm và thanh toán Supabase (Unit Tests)', () => {
-  describe('Cấu hình và quy tắc tính toán điểm demo', () => {
-    it('Cấp ban đầu 1.000.000 điểm và nạp thử cố định 100.000 điểm', () => {
-      const INITIAL_GRANT_POINTS = 1_000_000;
-      const DEMO_TOP_UP_POINTS = 100_000;
-      expect(INITIAL_GRANT_POINTS).toBe(1_000_000);
-      expect(DEMO_TOP_UP_POINTS).toBe(100_000);
-    });
-
-    it('ID của các bản ghi xác định để chống trùng lặp khi retry', () => {
-      const uid = 'user-student-1';
-      const requestId = 'req-12345';
-      const bookingId = 'booking-67890';
-
-      const initialLedgerId = `initial_${uid}`;
-      expect(initialLedgerId).toBe('initial_user-student-1');
-
-      const topUpLedgerId = `topup_${uid}_${requestId}`;
-      expect(topUpLedgerId).toBe('topup_user-student-1_req-12345');
-
-      expect(bookingId).toBe('booking-67890');
-      expect(`ride_pay_${bookingId}`).toBe('ride_pay_booking-67890');
-      expect(`driver_inc_${bookingId}`).toBe('driver_inc_booking-67890');
-      expect(`app_fee_${bookingId}`).toBe('app_fee_booking-67890');
-    });
-
-    it('Tổng điểm trừ của khách phải bằng điểm tài xế nhận cộng phí sàn hệ thống (10%)', () => {
-      const testCases = [
-        { fare: 100_000, feeRate: 0.1 },
-        { fare: 35_000, feeRate: 0.1 },
-        { fare: 52_500, feeRate: 0.1 },
-      ];
-
-      for (const tc of testCases) {
-        const feePoints = Math.floor(tc.fare * tc.feeRate);
-        const driverPoints = tc.fare - feePoints;
-
-        expect(driverPoints + feePoints).toBe(tc.fare);
-        expect(feePoints).toBeGreaterThanOrEqual(0);
-        expect(driverPoints).toBeGreaterThanOrEqual(0);
-        expect(Number.isInteger(driverPoints)).toBe(true);
-        expect(Number.isInteger(feePoints)).toBe(true);
-      }
-    });
+  it('dịch lỗi ví theo lỗi thực tế từ RPC', () => {
+    expect(walletError({ message: 'Invalid booking ID' })).toContain('không đúng định dạng');
+    expect(walletError({ message: 'Booking not found' }, { balancePoints: 0, farePoints: 100 }))
+      .toContain('Không tìm thấy');
+    expect(walletError({ message: 'Insufficient balance' }, { balancePoints: 100, farePoints: 200 }))
+      .toContain('thiếu 100');
   });
 
   describe('Validation đầu vào và phản hồi qua Zod', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -35,6 +35,8 @@ export function WalletsPage() {
   const [unpaidBookings, setUnpaidBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
   const [isToppingUp, setIsToppingUp] = useState(false);
+  const pendingTopUp = useRef<{ uid: string; requestId: string } | null>(null);
+  const topUpInFlight = useRef(false);
   const [feedback, setFeedback] = useState<FeedbackNotice | null>(null);
 
   // Thanh toán chuyến đi qua bookingId
@@ -57,12 +59,16 @@ export function WalletsPage() {
     }
 
     try {
-      const history = await listMyBookings({ group: 'HISTORY' });
-      setUnpaidBookings(
-        history.items.filter(
+      const unpaid: Booking[] = [];
+      let cursor: Awaited<ReturnType<typeof listMyBookings>>['nextCursor'] = null;
+      do {
+        const history = await listMyBookings({ group: 'HISTORY', ...(cursor ? { cursor } : {}) });
+        unpaid.push(...history.items.filter(
           (item) => item.status === 'COMPLETED' && !item.paymentId && item.passengerId === user.id,
-        ),
-      );
+        ));
+        cursor = history.nextCursor;
+      } while (cursor);
+      setUnpaidBookings(unpaid);
     } catch {
       // Bỏ qua nếu danh sách booking chưa tải được
     }
@@ -86,17 +92,24 @@ export function WalletsPage() {
 
   // Xử lý nạp cố định 100.000 điểm thử (idempotent qua requestId)
   const handleTopUp = async () => {
-    if (!user || isToppingUp) return;
+    if (!user || topUpInFlight.current) return;
+    topUpInFlight.current = true;
     setIsToppingUp(true);
     setFeedback(null);
 
-    const requestId =
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    if (pendingTopUp.current?.uid !== user.id) {
+      pendingTopUp.current = {
+        uid: user.id,
+        requestId: typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      };
+    }
+    const { requestId } = pendingTopUp.current;
 
     try {
       const res = await callFunction('topUpDemo', { requestId });
+      pendingTopUp.current = null;
       setWallet((prev) =>
         prev ? { ...prev, balancePoints: res.balancePoints } : { uid: user.id, balancePoints: res.balancePoints },
       );
@@ -109,6 +122,7 @@ export function WalletsPage() {
     } catch (err) {
       setFeedback({ scope: 'wallet', tone: 'warning', text: walletError(err) });
     } finally {
+      topUpInFlight.current = false;
       setIsToppingUp(false);
     }
   };
@@ -188,7 +202,7 @@ export function WalletsPage() {
       <header className="page-heading">
         <div>
           <h1>Ví điểm</h1>
-          <p>Điểm mô phỏng cho các chuyến đi cùng sinh viên, minh bạch theo từng ki-lô-mét lộ trình.</p>
+          <p>Xem số điểm demo và thanh toán các chuyến đã hoàn thành.</p>
         </div>
         <span className="status-pill amber">Mô phỏng học phần · Không dùng tiền thật</span>
       </header>
@@ -391,7 +405,7 @@ export function WalletsPage() {
         <div className="transactions-head">
           <h2 id="transactions-title">Lịch sử điểm</h2>
           {user && ledgerEntries.length > 0 && (
-            <span className="status-pill neutral">{ledgerEntries.length} giao dịch gần nhất</span>
+            <span className="status-pill neutral">{ledgerEntries.length} giao dịch</span>
           )}
         </div>
 
