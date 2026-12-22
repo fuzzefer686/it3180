@@ -17,7 +17,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LedgerEntry, Wallet } from '../../../../shared/contracts';
 import { callFunction } from '../../lib/callable';
 import { useSession } from '../auth/SessionProvider';
-import { listMyBookings, type Booking } from '../bookings/booking-api';
+import { listMyBookings, type Booking, type BookingCursor } from '../bookings/booking-api';
 import { walletError } from './wallet-errors';
 
 type FeedbackNotice = {
@@ -43,8 +43,11 @@ export function WalletsPage() {
   const [unpaidBookings, setUnpaidBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
   const [isToppingUp, setIsToppingUp] = useState(false);
-  const pendingTopUp = useRef<{ uid: string; requestId: string } | null>(null);
+  const topUpKey = `vecung:pending-top-up:${user?.id}`;
+  const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const topUpInFlight = useRef(false);
+  const [historyIncomplete, setHistoryIncomplete] = useState(false);
+  const loadRevision = useRef(0);
   const [feedback, setFeedback] = useState<FeedbackNotice | null>(null);
 
   const [bookingIdInput, setBookingIdInput] = useState(searchParams.get('payBookingId') || '');
@@ -52,33 +55,38 @@ export function WalletsPage() {
 
   const fetchWallet = async (preserveFeedback = false) => {
     if (!user) return;
+    const revision = ++loadRevision.current;
     setLoading(true);
+    setHistoryIncomplete(false);
     if (!preserveFeedback) setFeedback(null);
 
     try {
       const data = await callFunction('getMyWallet', {});
+      if (revision !== loadRevision.current) return;
       setWallet(data.wallet);
       setLedgerEntries(data.ledgerEntries);
     } catch (err) {
+      if (revision !== loadRevision.current) return;
       setFeedback({ scope: 'wallet', tone: 'warning', text: walletError(err) });
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
 
+    const unpaid: Booking[] = [];
+    let cursor: BookingCursor | null = null;
     try {
-      const unpaid: Booking[] = [];
-      let cursor: Awaited<ReturnType<typeof listMyBookings>>['nextCursor'] = null;
       do {
         const history = await listMyBookings({ group: 'HISTORY', ...(cursor ? { cursor } : {}) });
+        if (revision !== loadRevision.current) return;
         unpaid.push(...history.items.filter(
           (item) => item.status === 'COMPLETED' && !item.paymentId && item.passengerId === user.id,
         ));
         cursor = history.nextCursor;
       } while (cursor);
-      setUnpaidBookings(unpaid);
     } catch {
-      // Bỏ qua nếu danh sách booking chưa tải được
+      if (revision !== loadRevision.current) return;
+      setHistoryIncomplete(true);
     }
+    setUnpaidBookings(unpaid);
   };
 
   useEffect(() => {
@@ -88,6 +96,11 @@ export function WalletsPage() {
 
   useEffect(() => {
     if (user) {
+      try {
+        setPendingRequestId(localStorage.getItem(topUpKey));
+      } catch {
+        setPendingRequestId(null);
+      }
       void fetchWallet();
     } else {
       setWallet(null);
@@ -95,37 +108,45 @@ export function WalletsPage() {
       setUnpaidBookings([]);
       setFeedback(null);
     }
-  }, [user?.id]);
+    return () => { loadRevision.current++; };
+  }, [user?.id, topUpKey]);
 
   const handleTopUp = async () => {
     if (!user || topUpInFlight.current) return;
+    // Lưu trước khi gửi để lần thử lại sau khi đóng tab vẫn dùng đúng mã.
+    let requestId: string;
+    try {
+      const stored = localStorage.getItem(topUpKey);
+      requestId = pendingRequestId || stored || crypto.randomUUID();
+      if (!stored) localStorage.setItem(topUpKey, requestId);
+    } catch {
+      setFeedback({ scope: 'wallet', tone: 'warning', text: 'Không thể lưu mã nạp điểm. Hãy cho phép trang lưu dữ liệu rồi thử lại.' });
+      return;
+    }
     topUpInFlight.current = true;
     setIsToppingUp(true);
     setFeedback(null);
 
-    if (pendingTopUp.current?.uid !== user.id) {
-      pendingTopUp.current = {
-        uid: user.id,
-        requestId: typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-      };
-    }
-    const { requestId } = pendingTopUp.current;
-
     try {
       const res = await callFunction('topUpDemo', { requestId });
-      pendingTopUp.current = null;
       setWallet((prev) =>
         prev ? { ...prev, balancePoints: res.balancePoints } : { uid: user.id, balancePoints: res.balancePoints },
       );
       setLedgerEntries((prev) => [res.entry, ...prev.filter((e) => e.id !== res.entry.id)]);
+      try {
+        if (localStorage.getItem(topUpKey) === requestId) localStorage.removeItem(topUpKey);
+      } catch {
+        setFeedback({ scope: 'wallet', tone: 'warning', text: 'Đã xác nhận nạp điểm nhưng chưa xóa được mã lưu trên máy. Hãy tải lại ví.' });
+        return;
+      }
+      setPendingRequestId(null);
       setFeedback({
         scope: 'wallet',
         tone: 'success',
-        text: 'Đã thêm 100.000 điểm thử.',
+        text: 'Đã xác nhận lần nạp 100.000 điểm thử.',
       });
     } catch (err) {
+      setPendingRequestId(requestId);
       setFeedback({ scope: 'wallet', tone: 'warning', text: walletError(err) });
     } finally {
       topUpInFlight.current = false;
@@ -263,7 +284,7 @@ export function WalletsPage() {
                   disabled={isToppingUp}
                 >
                   {isToppingUp ? <Loader2 size={17} className="animate-spin" /> : <Plus size={17} />}
-                  Thêm 100.000 điểm thử
+                  {pendingRequestId ? 'Thử lại lần nạp 100.000 điểm' : 'Thêm 100.000 điểm thử'}
                 </button>
               </>
             )}
@@ -320,6 +341,15 @@ export function WalletsPage() {
           <p style={{ fontSize: 13.5, color: 'var(--muted)', marginBottom: 18 }}>
             Chọn một chuyến bên dưới hoặc nhập mã đặt chuyến.
           </p>
+
+          {historyIncomplete && (
+            <div className="notice warning" role="alert">
+              <span>Chưa tải đủ danh sách chuyến cần thanh toán.</span>
+              <button type="button" className="text-button" onClick={() => void fetchWallet(true)}>
+                Tải lại danh sách
+              </button>
+            </div>
+          )}
 
           {unpaidBookings.length > 0 && (
             <div className="unpaid-booking-list" role="region" aria-label="Danh sách chuyến cần thanh toán">

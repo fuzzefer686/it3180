@@ -13,6 +13,8 @@ Mỗi tài khoản nhận 1.000.000 điểm khi tạo ví. Nút **Thêm 100.000 
 
 Các [hàm của ví](supabase/migrations/20261028000100_wallet_rpc.sql) lấy danh tính từ phiên đăng nhập. `top_up_demo` dùng `requestId` để nhận ra lần nạp đã xử lý. `pay_booking` dùng mã đặt chuyến để tránh trừ điểm lần thứ hai.
 
-Chỉ hành khách của chuyến đã hoàn thành được thanh toán. Việc trừ điểm, cộng điểm, thu phí và ghi lịch sử diễn ra trong cùng một giao dịch. Nếu thiếu điểm, số dư của các bên giữ nguyên.
+Nếu mất kết nối khi nạp, mở lại ví trong cùng trình duyệt và chọn **Thử lại lần nạp**. Trình duyệt lưu mã yêu cầu riêng cho từng tài khoản đến khi nhận được phản hồi thành công. Nếu đã xóa dữ liệu trang hoặc đổi thiết bị, hãy kiểm tra lịch sử trước khi nạp thêm.
 
-Tại thư mục gốc, chạy `npm test -- tests/unit/wallets.test.ts` để kiểm tra các hàm này trên PostgreSQL nhúng. Khi thay đổi cơ sở dữ liệu, làm theo [quy trình Supabase](docs/supabase-workflow.md).
+Chỉ hành khách của chuyến đã hoàn thành được thanh toán. Việc trừ điểm, cộng điểm, thu phí và ghi lịch sử diễn ra trong cùng một giao dịch. Nếu thiếu điểm, số dư của các bên giữ nguyên. [Migration ngày 22/12](supabase/migrations/20261222000100_wallet_lock_order.sql) khóa hai ví theo thứ tự mã người dùng để tránh hai giao dịch chờ nhau.
+
+Tại thư mục gốc, chạy `npm test -- wallets` để kiểm tra giao diện và các hàm ví trên PostgreSQL nhúng. Khi thay đổi cơ sở dữ liệu, làm theo [quy trình Supabase](docs/supabase-workflow.md).

@@ -60,7 +60,7 @@ export function App() {
         <Route path="/" element={<Navigate to="/chuyen-di" replace/>}/>
         <Route path="/chuyen-di/*" element={<TripsModule/>}/>
         <Route path="/dat-chuyen" element={<RequireSession><BookingsPage key={locationKey}/></RequireSession>}/>
-        <Route path="/vi-diem" element={<RequireSession><WalletsPage/></RequireSession>}/>
+        <Route path="/vi-diem" element={<RequireSession><WalletsPage key={profile?.uid}/></RequireSession>}/>
         <Route path="/quan-tri" element={<RequireSession admin><AdminPage/></RequireSession>}/>
         <Route path="/tai-khoan" element={<AuthPage/>}/>
         <Route path="*" element={
