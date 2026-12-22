@@ -38,7 +38,7 @@ Bản demo bỏ bước admin duyệt hồ sơ. Migration mới `supabase/migrat
 
 Ảnh hưởng: module 3/4 gọi `private.require_eligible_user(true)` vẫn phải có thông tin xe như trước; không đổi contract `UserProfile`, không đổi RLS/quyền bảng.
 
-Ngày 27/10/2026, theo yêu cầu người dùng, đã áp dụng riêng SQL của migration
+Ngày 27/10/2026, cơ sở dữ liệu đã được cập nhật riêng bằng migration
 `20261026000100_auth_default_verified.sql` lên Supabase dev
 `wrvcvxirfwxgkaranlgk`. Kiểm tra sau cập nhật: 6/6 hồ sơ đã VERIFIED cả sinh viên
 và tài xế, không còn hồ sơ chờ xác minh; default hai cột và trigger signup đều

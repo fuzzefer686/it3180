@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSession } from '../auth/SessionProvider';
 
-// Auth owns verification and role assignment; Booking only reads its result.
 export function BookingAccountNotice({ driverView = false }: { driverView?: boolean }) {
   const { profile, profileLoading, refreshProfile } = useSession();
   if (!profile) return null;
@@ -9,15 +8,15 @@ export function BookingAccountNotice({ driverView = false }: { driverView?: bool
   if (ready) return null;
   const missingVehicle = !profile.vehicleModel?.trim() || !profile.vehiclePlate?.trim();
   const message = profile.studentVerificationStatus !== 'VERIFIED'
-    ? 'Hệ thống chưa xác minh hồ sơ sinh viên của bạn. Hãy kiểm tra hồ sơ và tải lại trạng thái sau khi lưu.'
+    ? 'Hồ sơ sinh viên của bạn chưa được xác minh.'
     : driverView && missingVehicle
       ? 'Để nhận khách, hãy hoàn thiện hồ sơ tài xế với loại xe và biển số tại trang Tài khoản.'
       : driverView
-        ? 'Hệ thống chưa xác nhận quyền tài xế của bạn. Hãy kiểm tra hồ sơ và tải lại trạng thái sau khi lưu.'
+        ? 'Tài khoản của bạn chưa có quyền nhận khách.'
         : 'Tài khoản hiện chưa đủ điều kiện gửi yêu cầu đi cùng.';
-  return <aside className="notice" aria-label="Điều kiện tài khoản Booking">
+  return <aside className="notice" aria-label="Điều kiện đặt và nhận chuyến">
     <p>{message}</p>
-    <p>Hệ thống của nhóm tự xác minh và cấp quyền tài xế khi hồ sơ đáp ứng điều kiện. Bạn vẫn có thể xem các yêu cầu đã có.</p>
+    <p>Bạn vẫn xem được các yêu cầu trước đây. Sau khi cập nhật hồ sơ, hãy tải lại trạng thái tài khoản.</p>
     <div className="booking-actions">
       <Link className="button secondary" to="/tai-khoan">Kiểm tra hồ sơ</Link>
       <button type="button" className="button secondary" disabled={profileLoading} onClick={refreshProfile}>

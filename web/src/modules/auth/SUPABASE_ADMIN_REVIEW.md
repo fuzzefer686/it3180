@@ -1,14 +1,14 @@
 # Auth — biên bản rà soát và bàn giao Supabase cho admin
 
-Ngày rà soát: **20/10/2026**. Người review dự kiến: **lead/người 1**, khác người viết code.
+Biên bản ngày **20/10/2026** ghi lại cấu trúc cũ. Các tệp SQL được dẫn trong biên bản chỉ dùng để tra cứu. Khi cài đặt, dùng [chuỗi migration hiện tại](../../../../docs/trips.md).
 
 **Bản sửa sau phản hồi test:** [SUPABASE_SIGNUP_FIX.md](./SUPABASE_SIGNUP_FIX.md) hướng dẫn thông báo xác minh, URL cụ thể của website preview và migration trigger/backfill mới `20261020130000_auth_signup_profile.sql`. Hồ sơ nay được tạo ngay khi Auth insert, trước cả xác minh email/login; `get_my_profile` vẫn là bootstrap dự phòng. Kết quả mới được cập nhật bên dưới và trong `docs/validation.md`. Lỗi P2 duyệt hồ sơ vẫn chưa được sửa.
 
 ## 1. Kết luận và bằng chứng kiểm tra lại
 
-**Code đã có các chức năng Auth/hồ sơ/admin theo kế hoạch, nhưng chưa đủ điều kiện nghiệm thu: Bugbot xác minh 1 lỗi P2 trong luồng duyệt hồ sơ; Docker integration và schema server còn chưa kiểm chứng.** Cần sửa lỗi này và hoàn tất các bước Supabase bên dưới trước khi xác nhận đáp ứng đầy đủ yêu cầu project.
+Tại thời điểm kiểm tra, chức năng duyệt hồ sơ còn một lỗi P2. Chưa kiểm thử tích hợp trong Docker hoặc đối chiếu cấu trúc dữ liệu trên máy chủ.
 
-Đã đọc lại [kế hoạch người 2](../../../../ke-hoach/02-ho-so-quan-tri.md), [contract](../../../../docs/contracts.md), [quy trình Supabase](../../../../docs/supabase-workflow.md), code frontend, SQL và tests. Chạy lại `npm run check` bằng **Node 22.23.3**:
+Kết quả `npm run check` với Node 22.23.3
 
 - `typecheck`: **PASS**.
 - `build`: **PASS**; có cảnh báo bundle JavaScript khoảng **607 kB**, chưa tối ưu trong phạm vi này.
@@ -20,13 +20,13 @@ Ngày rà soát: **20/10/2026**. Người review dự kiến: **lead/người 1*
 
 Chưa gọi Supabase cloud/VietMap, chưa áp dụng migration online, chưa cấp ADMIN thật, chưa push/deploy. Không có kết luận rằng schema/quyền/settings trên server hiện tại đã đúng.
 
-### Phát hiện Bugbot — cần sửa trước nghiệm thu
+### Duyệt nhầm phiên bản hồ sơ
 
-Đã chạy **một lượt review Bugbot** theo lựa chọn của người dùng; reviewer đọc cả file thay đổi và file mới, đồng thời tái hiện lỗi bằng chính migration trên PostgreSQL nhúng. Đây là kết quả rà soát logic, không phải bảo đảm không còn lỗi khác.
+Đã tái hiện lỗi trên PostgreSQL nhúng bằng migration của bản ngày 20/10.
 
 | Severity | Location (file:line) | Finding |
 |---|---|---|
-| P2 | supabase/migrations/20261020090000_auth_profiles.sql:205; web/src/modules/auth/AdminPage.tsx:43 | Admin có thể duyệt phiên bản hồ sơ chưa từng xem nếu user sửa dữ liệu sau khi admin tải danh sách. |
+| P2 | supabase/legacy-migrations/20261020090000_auth_profiles.sql:205; web/src/modules/auth/AdminPage.tsx:43 | Admin có thể duyệt phiên bản hồ sơ chưa từng xem nếu user sửa dữ liệu sau khi admin tải danh sách. |
 
 **Cách tái hiện:**
 
@@ -55,7 +55,7 @@ Kết quả đã tái hiện trên SQL nhúng:
 - Có thể dùng snapshot các trường xét duyệt để giữ nguyên thiết kế cột đã chốt. Nếu chọn thêm cột phiên bản, cần team duyệt schema/migration; không tự sửa migration đã áp dụng online.
 - Cập nhật đồng bộ `adminReviewInputSchema`, payload `AdminPage`, RPC và tài liệu; thêm test hồi quy cho STUDENT và DRIVER. Kiểm tra cả hai quyết định duyệt/từ chối để không lưu quyết định trên dữ liệu admin chưa xem.
 
-**Trạng thái:** đã ghi nhận và bàn giao hướng sửa; chưa sửa logic trong lượt review này. Cần có kết quả test sau sửa, không đánh dấu hoàn tất chỉ vì đã thêm mục vào checklist.
+Lỗi chưa được sửa ở bản ngày 20/10. Cần chạy lại tình huống trên sau khi cập nhật hàm duyệt hồ sơ.
 
 ## 2. Đối chiếu với yêu cầu project
 
@@ -69,8 +69,8 @@ Kết quả đã tái hiện trên SQL nhúng:
 
 ### 2.2. Bootstrap và quyền server — đã có code và test SQL
 
-- [Migration Auth](../../../../supabase/migrations/20261020090000_auth_profiles.sql) lấy uid từ `auth.uid()`; `get_my_profile` tự tạo hồ sơ nếu thiếu, mặc định USER/ACTIVE/PENDING.
-- [Migration signup](../../../../supabase/migrations/20261020130000_auth_signup_profile.sql) tạo hồ sơ ngay khi Auth insert, không cần phiên frontend; lấy UUID tin cậy từ dòng Auth mới, không nhận quyền từ client. Đồng thời bù các hồ sơ còn thiếu.
+- [Migration Auth](../../../../supabase/legacy-migrations/20261020090000_auth_profiles.sql) lấy uid từ `auth.uid()`; `get_my_profile` tự tạo hồ sơ nếu thiếu, mặc định USER/ACTIVE/PENDING.
+- [Migration signup](../../../../supabase/legacy-migrations/20261020130000_auth_signup_profile.sql) tạo hồ sơ ngay khi Auth insert, không cần phiên frontend; lấy UUID tin cậy từ dòng Auth mới, không nhận quyền từ client. Đồng thời bù các hồ sơ còn thiếu.
 - `ON CONFLICT DO NOTHING` giữ nguyên hồ sơ/quyền/trạng thái đã có. Client không gửi uid cho API sửa hồ sơ, không được gửi roles/status/trạng thái duyệt và không có API tự cấp ADMIN.
 - Quyền ADMIN/status được đọc từ `public.users`, không đọc `user_metadata`. Các RPC thay đổi dữ liệu dùng transaction và khóa dòng; hàm có `SECURITY DEFINER` đặt `search_path = ''`.
 - **Ví dụ kiểm tra:** payload tự thêm `roles: ['ADMIN']` phải bị PT400; USER gọi thao tác admin phải bị PT403. Đã PASS trên SQL nhúng; cần xác nhận lại bằng user thường qua PostgREST.
@@ -159,7 +159,7 @@ npm.cmd run check
 **Cấu hình trong Dashboard Supabase:**
 
 - Email/password provider và đăng ký email được bật theo chính sách demo của nhóm. Mật khẩu tối thiểu 8 ký tự, thống nhất với form; server có thể yêu cầu mạnh hơn.
-- Theo yêu cầu hiện hành 22/10/2026, giữ email/password provider và đăng ký tài khoản được bật; frontend hỗ trợ cả server bật hoặc tắt Confirm email, không tự chặn signup vì cần xác minh. Local vẫn đặt `enable_confirmations = false`. Auth settings online không tự đổi khi push Git hoặc chạy migration.
+- Từ 22/10/2026, giữ email/password provider và đăng ký tài khoản được bật; frontend hỗ trợ cả server bật hoặc tắt Confirm email, không tự chặn signup vì cần xác minh. Local vẫn đặt `enable_confirmations = false`. Auth settings online không tự đổi khi push Git hoặc chạy migration.
 - Signup và gửi lại email dùng callback `https://feat-auth.it3180.pages.dev/tai-khoan`; cần thêm vào Redirect URLs, đặt Site URL `https://feat-auth.it3180.pages.dev`, cấu hình template phù hợp và gửi được email nếu bật xác minh. Có phiên hợp lệ thì frontend tự mở `https://feat-auth.it3180.pages.dev/chuyen-di`, kể cả từ localhost, giữ phiên qua callback implicit của SDK khi đổi origin. Gửi lại email mới sau khi sửa cấu hình; link email cũ không tự cập nhật. Cần triển khai trigger `auth_create_app_profile` để tạo dòng `public.users` cùng ID Auth, kiểm tra hồ sơ trước RPC bootstrap. Xem [hướng dẫn Auth/callback/database](./SUPABASE_SIGNUP_FIX.md).
 - Data API được bật, schema `public` được expose. Không expose schema `private` hoặc mở quyền bảng `users` để thay cho RPC.
 

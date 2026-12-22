@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-// Keep polling as a fallback if Realtime disconnects.
+// Vẫn cập nhật định kỳ khi mất kết nối Realtime.
 export function useBookingRefresh(refresh: () => void) {
   useEffect(() => {
     const update = () => { if (document.visibilityState === 'visible') refresh(); };

@@ -237,7 +237,9 @@ describe('Giao diện Auth', () => {
     expect(screen.queryByText('Trang chủ chuyến đi')).toBeNull();
     await act(async () => resolve({ data: { user: authUser, session: { user: authUser } }, error: null } as never));
     expect(await screen.findByText('Trang chủ chuyến đi')).toBeTruthy();
-  });  it('hiện/ẩn mật khẩu, đổi chế độ xóa mật khẩu cũ', async () => {
+  });
+
+  it('hiện/ẩn mật khẩu, đổi chế độ xóa mật khẩu cũ', async () => {
     account(); const user = await fillLogin(); await user.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
     expect((screen.getByLabelText('Mật khẩu') as HTMLInputElement).type).toBe('text');
     await user.click(screen.getByRole('button', { name: 'Đăng ký' }));

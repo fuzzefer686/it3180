@@ -74,7 +74,7 @@ export function App() {
     </main>
     <footer className="site-footer">
       <span className="footer-brand">về cùng<span className="footer-dot">.</span></span>
-      <span>Một người bạn đồng hành, một chuyến về quê an tâm hơn.</span>
+      <span>Mỗi chuyến nhận một người đi cùng.</span>
       <span className="status-pill neutral">Ghép xe máy sinh viên</span>
     </footer>
   </div>;

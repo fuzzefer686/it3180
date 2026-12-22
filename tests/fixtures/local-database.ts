@@ -12,7 +12,7 @@ function runLocalSql(sql: string): string {
 
 export function localQuery<T>(sql: string): T[] {
   const output = runLocalSql(sql);
-  // CLI trả mảng khi chạy thường/CI, hoặc { rows } khi bật chế độ agent.
+  // Supabase CLI có thể trả mảng trực tiếp hoặc bọc mảng trong { rows }.
   const result = JSON.parse(output) as T[] | { rows?: T[] } | null;
   const rows = Array.isArray(result) ? result : result?.rows;
   if (!Array.isArray(rows)) {

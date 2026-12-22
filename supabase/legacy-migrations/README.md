@@ -1,13 +1,7 @@
-# Migration của thiết kế trước baseline nhóm
+# Các migration cũ
 
-Bốn file SQL ở đây được giữ nguyên nội dung để tra cứu lịch sử. Chúng không
-nằm trong `supabase/migrations`, nên Supabase CLI không tự áp dụng.
+Bốn tệp SQL ở đây chỉ dùng để tra cứu. Chúng tạo lại bảng `users` và `trips`, lưu tuyến dưới dạng JSON và dùng mã đặt chuyến kiểu văn bản. Cấu trúc này không tương thích với bộ bảng dùng mã UUID từ phiên bản `20261016000000_initial_schema`.
 
-Server nhóm hiện ghi nhận `20261016000000_initial_schema`, tạo sẵn 7 bảng.
-Các file cũ tạo lại `users`/`trips`, dùng Trip JSON và Booking text ID, nên không
-thể áp dụng tiếp vào schema đó. Không đổi version cũ hoặc đánh dấu chúng đã chạy
-để bỏ qua lỗi. Xem [hướng dẫn bàn giao](../../docs/trips.md).
+Supabase CLI đọc các tệp trong [supabase/migrations](../migrations/) khi cập nhật cơ sở dữ liệu. Không chép các tệp cũ sang đó, chạy thủ công hoặc đánh dấu chúng là đã áp dụng.
 
-Nếu một database local khác đã chạy các file cũ, không áp dụng chuỗi mới chồng
-lên nó. Giữ dữ liệu cần thiết và dùng môi trường local mới để kiểm thử; việc
-chuyển dữ liệu của database cũ cần một kế hoạch riêng, không reset server nhóm.
+Nếu máy đã dùng cấu trúc cũ, hãy sao lưu dữ liệu cần giữ và tạo môi trường cục bộ riêng để thử phiên bản mới. Xem [thứ tự áp dụng migration](../../docs/trips.md) trước khi chuyển dữ liệu. Không reset máy chủ dùng chung.

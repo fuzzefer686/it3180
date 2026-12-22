@@ -35,7 +35,7 @@ Bạn viết code và thử trên máy. Làm giao diện có thể dùng `npm ru
 
 ## 3. Kiểm tra rồi lưu thay đổi
 
-Chạy các kiểm tra theo README; backend dùng `npm run check` với Docker. Sau đó xem đã sửa file nào:
+Chạy [các bước kiểm tra trước khi gửi](../docs/team-onboarding.md#kiểm-tra-trước-khi-gửi). Với backend, dùng `npm run check` cùng Docker. Sau đó xem đã sửa file nào:
 
 ```bash
 git status

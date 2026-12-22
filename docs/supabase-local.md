@@ -38,7 +38,7 @@ Lệnh tự làm bốn việc: chạy Supabase → điền env local → tạo t
 - Mật khẩu mẫu: `12345678`
 - Studio: http://127.0.0.1:54323 — trang quản lý Supabase **trên máy**, dùng để xem user/bảng.
 
-Tài khoản mẫu chỉ để login local, không có quyền admin, hồ sơ hoặc ví. Tài khoản này không tự xuất hiện trên server online.
+Tài khoản mẫu chỉ dùng trên máy và không có quyền quản trị. Supabase tạo hồ sơ khi tạo tài khoản. Ví được khởi tạo khi mở trang Ví điểm nếu chưa có.
 
 ## 4. Tự thử đăng nhập
 
@@ -49,7 +49,7 @@ Tài khoản mẫu chỉ để login local, không có quyền admin, hồ sơ h
 | Tải lại trang | Vẫn đăng nhập |
 | Bấm đăng xuất | Trở về form login |
 
-Hồ sơ báo chưa triển khai là đúng với bản hiện tại: backend hồ sơ chưa có. Đừng cố tạo dữ liệu giả để che thông báo này.
+Nếu đăng nhập được nhưng chưa tải được hồ sơ, kiểm tra kết quả áp dụng migration trong terminal.
 
 ## 5. Chạy test tự động
 
@@ -93,6 +93,6 @@ Muốn xác nhận nơi web đang gọi: mở DevTools bằng F12 hoặc menu c�
 | Port 54321–54324 bị chiếm | Có dịch vụ khác dùng cùng cổng; nhờ lead xác định và dừng đúng dịch vụ |
 | Đổi env nhưng app dùng cấu hình cũ | Ctrl+C rồi chạy lại lệnh dev tương ứng |
 | Tài khoản demo không login được | Chạy `npm run seed:local`; nếu báo email đã có mật khẩu khác, sửa user trong Studio local |
-| Login được, hồ sơ chưa triển khai | Phần hồ sơ chưa có backend, không phải lỗi Docker |
+| Login được, hồ sơ chưa triển khai | Kiểm tra URL Supabase, sau đó chạy `npx --no-install supabase migration up --local` nếu máy còn thiếu migration |
 
 Tiếp theo: [quy trình gửi code/migration](supabase-workflow.md). Tài liệu chính thức: [Supabase local](https://supabase.com/docs/guides/local-development), [React + Supabase](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs).

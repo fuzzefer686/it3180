@@ -1,6 +1,4 @@
-# Công cụ và thuật ngữ — giải thích cho team
-
-Không cần thuộc hết bảng này trước khi code. Gặp từ nào trong task thì đọc dòng tương ứng. Team là sinh viên năm 3; mục tiêu là hiểu công cụ giải quyết việc gì và giải thích được code mình viết.
+# Công cụ và thuật ngữ
 
 ## 1. Công cụ đang dùng
 

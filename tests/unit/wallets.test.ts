@@ -4,16 +4,17 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { inputSchemas, responseSchemas, ledgerEntrySchema, walletSchema, paymentSchema } from '../../shared/api';
 import { walletError } from '../../web/src/modules/wallets/wallet-errors';
 
-describe('Người 5 — Quy tắc ví điểm và thanh toán Supabase (Unit Tests)', () => {
-  it('dịch lỗi ví theo lỗi thực tế từ RPC', () => {
+describe('Ví điểm và thanh toán', () => {
+  it('chỉ báo thiếu điểm khi giao dịch trả về lỗi số dư', () => {
+    const context = { balancePoints: 100, farePoints: 200 };
+    expect(walletError({ message: 'Insufficient balance' }, context)).toContain('thiếu 100');
+    expect(walletError({ code: 'PT401' }, context)).toContain('đăng nhập lại');
     expect(walletError({ message: 'Invalid booking ID' })).toContain('không đúng định dạng');
     expect(walletError({ message: 'Booking not found' }, { balancePoints: 0, farePoints: 100 }))
       .toContain('Không tìm thấy');
-    expect(walletError({ message: 'Insufficient balance' }, { balancePoints: 100, farePoints: 200 }))
-      .toContain('thiếu 100');
   });
 
-  describe('Validation đầu vào và phản hồi qua Zod', () => {
+  describe('Dữ liệu gửi và nhận', () => {
     it('topUpDemo từ chối khi requestId rỗng hoặc vượt quá 100 ký tự', () => {
       expect(inputSchemas.topUpDemo.safeParse({ requestId: '' }).success).toBe(false);
       expect(inputSchemas.topUpDemo.safeParse({ requestId: 'a'.repeat(101) }).success).toBe(false);
@@ -58,7 +59,7 @@ describe('Người 5 — Quy tắc ví điểm và thanh toán Supabase (Unit Te
     });
   });
 
-  describe('PostgreSQL RPC Ví & Thanh toán trên schema 7 bảng chuẩn', () => {
+  describe('Giao dịch trong PostgreSQL', () => {
     const db = new PGlite();
     const driver = '11111111-1111-4111-8111-111111111111';
     const passenger = '22222222-2222-4222-8222-222222222222';
@@ -113,9 +114,8 @@ describe('Người 5 — Quy tắc ví điểm và thanh toán Supabase (Unit Te
         await rpc(passenger, 'top_up_demo', { requestId: 'req-demo-1' }),
       );
       expect(topUp1.balancePoints).toBe(1_100_000);
-      expect(topUp1.entry.kind).toBe('DEMO_TOP_UP');
+      expect(topUp1.entry).toMatchObject({ kind: 'DEMO_TOP_UP', deltaPoints: 100_000 });
 
-      // Gọi lại cùng requestId không cộng trùng
       const topUpDup = responseSchemas.topUpDemo.parse(
         await rpc(passenger, 'top_up_demo', { requestId: 'req-demo-1' }),
       );
@@ -154,7 +154,6 @@ describe('Người 5 — Quy tắc ví điểm và thanh toán Supabase (Unit Te
         status: 'SUCCEEDED',
       });
 
-      // Gọi lại pay_booking vẫn trả về kết quả cũ, không trừ 2 lần
       const paidAgain = responseSchemas.payBooking.parse(
         await rpc(passenger, 'pay_booking', { bookingId }),
       );
@@ -169,6 +168,17 @@ describe('Người 5 — Quy tắc ví điểm và thanh toán Supabase (Unit Te
         await rpc(driver, 'get_my_wallet', {}),
       );
       expect(driverWallet.wallet.balancePoints).toBe(1_009_000);
+
+      const entries = await db.query(`
+        select kind, delta_points::int as points
+        from public.wallet_entries where payment_id is not null
+        order by kind
+      `);
+      expect(entries.rows).toEqual([
+        { kind: 'APP_FEE', points: 1000 },
+        { kind: 'DRIVER_INCOME', points: 9000 },
+        { kind: 'RIDE_PAYMENT', points: -10000 },
+      ]);
 
       const lookup = responseSchemas.getBookingPayment.parse(
         await rpc(driver, 'get_booking_payment', { bookingId }),

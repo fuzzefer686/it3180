@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cliEnv } from './local-supabase';
 import { cliEntry } from './cli-entry';
-// Fail sớm và rõ ràng nếu thiếu Docker; tuyệt đối không chuyển qua cloud.
+// Kiểm thử tích hợp chỉ dùng Supabase trong Docker.
 const docker = spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { stdio: 'pipe', timeout: 15000 });
 if (docker.error || docker.status !== 0) {
   console.error('Không chạy được integration: cần cài và mở Docker Desktop. Chưa kiểm thử Supabase local.');

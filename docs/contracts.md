@@ -1,54 +1,32 @@
-# Contract — frontend gửi gì, backend trả gì?
+# Dữ liệu trao đổi giữa ứng dụng và Supabase
 
-Contract là quy ước giữa người viết giao diện và người viết backend. Ví dụ khi hỏi “hồ sơ của tôi”, frontend gửi gì, backend trả những trường nào? Chốt trước giúp các bạn không đoán tên field của nhau.
+Ứng dụng kiểm tra dữ liệu gửi đi và nhận về bằng Zod. Tên trường của API có thể khác tên cột trong PostgreSQL. Ví dụ, `getMyProfile` nhận `{}` và trả về `uid` lấy từ phiên đăng nhập. Trong cơ sở dữ liệu, mã này là `users.id`.
 
-**Contract không phải cấu trúc bảng database.** Auth/hồ sơ/admin đã có migration và RPC local theo thiết kế `users` nhóm cung cấp; chưa áp dụng lên server. Xem [đầu vào/đầu ra, quyền và ảnh hưởng shared](auth-module.md#api-và-ảnh-hưởng-tới-module-khác). `healthCheck`/`adminFoundationInfo` vẫn chưa có backend.
+## Tra cứu API
 
-Nhánh này đã tích hợp Trip/VietMap: [API, điều kiện driver và khác biệt schema server](trips.md).
-callFunction gọi RPC cho Auth và đọc/đổi trạng thái Trip; gọi Edge trips
-cho tìm địa điểm, xem tuyến và lưu chuyến. Shared giữ cả contract Auth và Trip.
-
-Bản sửa schema 22/10: Trip/Booking/stop ID dùng UUID; khoảng cách là mét nguyên.
-`route.encodedPolyline` chứa đường vẽ cả tuyến; các chặng giữ khoảng cách và ID
-điểm đầu/cuối. `arrivalTimeMs`, `route.totalDurationMs` và thời lượng chặng có thể
-null với dữ liệu đã lưu; frontend không thay bằng 0. Xem [bàn giao Trip](trips.md)
-trước khi tích hợp Booking hoặc deploy frontend/Edge khác phiên bản.
-
-## 1. API nền dự kiến
-
-| Tên dùng trong code | Hàm database dự kiến (RPC) | Gửi lên | Nhận về | Hiện trạng |
-|---|---|---|---|---|
-| healthCheck | health_check | `{}` | HealthResponse | Chưa có backend |
-| getMyProfile | get_my_profile | `{}` | UserProfile | Có migration/RPC local, gồm bootstrap |
-| adminFoundationInfo | admin_foundation_info | `{}` | version | Chưa có backend |
-
-`{}` nghĩa là không gửi field nghiệp vụ nào. RPC là gọi hàm trong database qua Supabase. Ví dụ getMyProfile không nhận uid để user tự chọn người khác; backend tự xác định user đang login.
-
-## 2. Code chung ở đâu?
-
-- `shared/contracts.ts`: kiểu và quy tắc kiểm tra dữ liệu trả về.
-- `shared/api.ts`: tên API/RPC và schema gửi/nhận. PlannedInputs trong contracts.ts chỉ còn các API Booking/ví dự kiến.
-- `web/src/lib/callable.ts`: hàm `callFunction` dùng chung để gọi Supabase RPC hoặc Edge Function trips.
-
-Wrapper (hàm gọi chung) gửi `{ input: … }`, dùng Zod kiểm tra input riêng từng API và kiểm tra kết quả. Có thêm updateMyProfile/adminListUsers/adminReviewUser/adminSetUserStatus; xem [module Auth](auth-module.md). API chưa có thì hiện lỗi “chưa triển khai”, không trả hồ sơ/quyền/số dư giả để làm như đã hoàn thành.
-
-## 3. Quy tắc cả team phải thống nhất
-
-| Nội dung | Quy ước |
+| Chức năng | Nơi khai báo và xử lý |
 |---|---|
-| ID user | SDK dùng `user.id`; hồ sơ API vẫn dùng tên `uid`, đều nhận diện user đó |
-| Thời gian API | Milliseconds, tức mili giây |
-| Khoảng cách | Mét |
-| Điểm ví | Số nguyên, chỉ là điểm demo |
-| DRIVER | Được dùng chức năng USER |
-| ACTIVE/LOCKED | Tài khoản hoạt động/bị khóa; khác trạng thái duyệt sinh viên |
+| Đăng nhập, hồ sơ, quản trị | [Kiểu dữ liệu](../shared/contracts.ts), [hướng dẫn phân quyền](auth-module.md) |
+| Tìm, đăng và sửa chuyến | [Dữ liệu chuyến](../shared/trips.ts), [tuyến đường và quyền tài xế](trips.md) |
+| Đặt chuyến, hàng chờ, đón trả khách | [Dữ liệu và hàm gọi đặt chuyến](../web/src/modules/bookings/booking-api.ts), [hàm trong PostgreSQL](../supabase/migrations/20261026000200_booking_rpc.sql) |
+| Ví, lịch sử và thanh toán | [Kiểu dữ liệu](../shared/contracts.ts), [quy tắc tính điểm](../HUONG_DAN_NGUOI_5.md) |
+| Thông báo đặt chuyến | [Nội dung thông báo](../shared/booking-notifications.ts), [cấu hình Web Push](booking-push.md) |
 
-Auth SDK quản lý password/token. Backend lấy uid từ phiên đã xác minh; quyền/status đọc từ dữ liệu server. Không tin role trong user_metadata, giá hoặc số dư frontend gửi. Bootstrap (tạo hồ sơ lần đầu) phải kiểm tra uid, cấp mặc định an toàn; không tự cấp ADMIN. Nghiệp vụ còn phải kiểm tra ACTIVE và điều kiện tham gia.
+[callFunction](../web/src/lib/callable.ts) dùng [shared/api.ts](../shared/api.ts) để chọn hàm trong cơ sở dữ liệu (RPC) hoặc gọi hàm `trips` trên Supabase. Các RPC nhận tham số `{ input: … }`. Đặt chuyến có bộ kiểm tra riêng trong `booking-api.ts`.
 
-Khi sửa contract, báo các bạn đang dùng nó. Ví dụ người 3 đổi dữ liệu khoảng cách tuyến thì người 4 tính giá phải biết. Thay contract không tự đổi bảng server; cần migration nếu schema cũng thay đổi.
+`healthCheck` và `adminFoundationInfo` mới có khai báo. Khi máy chủ thiếu hàm, giao diện báo chức năng chưa được triển khai.
 
-## 4. Khi triển khai backend
+## Quy ước
 
-Cùng team chốt bảng, RLS (quyền từng dòng), grants (quyền bảng/hàm), indexes và test trước. Backend RPC/Edge Function phải dùng phiên Auth đã xác minh và kiểm tra quyền. Edge Function trips xử lý các lời gọi VietMap và lưu tuyến.
+- Mã người dùng, chuyến, điểm dừng và yêu cầu đi cùng là UUID. Supabase Auth dùng `user.id`, hồ sơ dùng `uid`.
+- Các trường thời gian có đuôi `Ms` tính bằng mili giây. Chuyến đã lưu có thể thiếu giờ đến hoặc thời lượng. Giữ giá trị `null` khi chưa có dữ liệu.
+- Khoảng cách tính bằng mét. Quãng đường của khách bằng khoảng cách từ đầu tuyến tới điểm trả trừ đi khoảng cách từ đầu tuyến tới điểm đón. `route.encodedPolyline` lưu đường đi của cả tuyến.
+- Giá và phí là số điểm nguyên. Máy chủ chốt giá khi tài xế nhận khách. Ví lấy giá từ yêu cầu đã hoàn thành.
 
-Booking/ví cần transaction (cùng thành công hoặc cùng thất bại) và idempotency (gửi lại không ghi trùng). Không gọi VietMap/dịch vụ ngoài trong transaction. Dùng user thường để test quyền, không chỉ key quản trị. Xem [ví dụ thuật ngữ](../ke-hoach/07-tech-stack.md) và [quy trình migration](supabase-workflow.md).
+## Quyền và giao dịch
+
+Supabase Auth quản lý mật khẩu và phiên đăng nhập. Máy chủ xác minh danh tính trước khi tạo hồ sơ. Hàm nghiệp vụ kiểm tra trạng thái `ACTIVE`, quyền và điều kiện tham gia từ dữ liệu trên máy chủ. Không lấy quyền từ `user_metadata` hoặc nhận số dư và giá do trình duyệt gửi.
+
+Khi nhận khách hoặc chuyển điểm, các thay đổi liên quan phải cùng thành công hoặc cùng hủy trong một giao dịch. Gửi lại cùng yêu cầu không được tạo thêm lần đặt chuyến hoặc thanh toán. Gọi VietMap ngoài giao dịch.
+
+Khi sửa dữ liệu dùng chung, kiểm tra các module liên quan, quyền truy cập và kiểm thử với tài khoản thường. Nếu thay đổi cả bảng hoặc hàm, thêm [migration](supabase-workflow.md) cho cơ sở dữ liệu.

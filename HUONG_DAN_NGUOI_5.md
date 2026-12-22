@@ -1,21 +1,18 @@
 # Ví điểm demo và thanh toán
 
-Ví dùng điểm mô phỏng, không sử dụng tiền thật. Mỗi tài khoản được cấp
-1.000.000 điểm lần đầu. Nút thêm điểm cấp 100.000 điểm cho mỗi yêu cầu mới.
-Khi gửi lại cùng requestId, hệ thống trả kết quả của lần nạp trước.
+Mỗi tài khoản nhận 1.000.000 điểm khi tạo ví. Nút **Thêm 100.000 điểm thử** cấp điểm cho chính tài khoản đang đăng nhập. Điểm không có giá trị tiền tệ.
 
-Khách thanh toán sau khi Booking hoàn thành. RPC kiểm tra người trả và số dư,
-trừ điểm khách, cộng điểm tài xế sau phí 10% và ghi lịch sử trong một giao dịch.
-Mỗi Booking chỉ được thanh toán một lần.
+## Thử ví trên máy
 
-## Chạy thử
+1. [Cài đặt ứng dụng](README.md), mở Docker Desktop và chạy `npm run dev` tại thư mục gốc.
+2. Đăng nhập và mở [Ví điểm](http://127.0.0.1:5173/vi-diem). Nếu ví vừa tạo, lịch sử có một lần cấp điểm ban đầu.
+3. Bấm **Thêm 100.000 điểm thử** rồi tải lại trang. Số dư tăng 100.000 điểm và lịch sử có thêm một dòng.
+4. Sau khi tài xế xác nhận đã trả khách, đăng nhập bằng tài khoản hành khách và chọn chuyến cần thanh toán. Ví dụ, với chuyến 10.000 điểm, khách trả 10.000 điểm, tài xế nhận 9.000 điểm và phí là 1.000 điểm.
 
-Tại thư mục gốc, cài thư viện bằng `npm ci`, rồi chạy `npm run dev:web`.
-Xem README.md để cấu hình Supabase. Đăng nhập và mở trang Ví điểm.
+## Xử lý giao dịch
 
-## Kiểm tra và bàn giao
+Các [hàm của ví](supabase/migrations/20261028000100_wallet_rpc.sql) lấy danh tính từ phiên đăng nhập. `top_up_demo` dùng `requestId` để nhận ra lần nạp đã xử lý. `pay_booking` dùng mã đặt chuyến để tránh trừ điểm lần thứ hai.
 
-Chạy `npm test` để kiểm tra RPC trên PostgreSQL trong bộ test. Với Supabase
-local và Docker, chạy thêm `npm run test:integration` theo docs/supabase-local.md.
-Migration nằm trong supabase/migrations. Lead cập nhật server sau khi review
-theo docs/supabase-workflow.md. Không chạy lại SQL cũ trực tiếp trên Dashboard.
+Chỉ hành khách của chuyến đã hoàn thành được thanh toán. Việc trừ điểm, cộng điểm, thu phí và ghi lịch sử diễn ra trong cùng một giao dịch. Nếu thiếu điểm, số dư của các bên giữ nguyên.
+
+Tại thư mục gốc, chạy `npm test -- tests/unit/wallets.test.ts` để kiểm tra các hàm này trên PostgreSQL nhúng. Khi thay đổi cơ sở dữ liệu, làm theo [quy trình Supabase](docs/supabase-workflow.md).

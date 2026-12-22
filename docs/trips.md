@@ -21,9 +21,8 @@ Bốn migration của thiết kế trước nằm trong `supabase/legacy-migrati
 nguyên nội dung để tra cứu và không được CLI tự chạy. Không sửa lịch sử server
 bằng `migration repair` để giả vờ các file đó đã áp dụng.
 
-Các RPC ví đã tồn tại trên server nhưng chưa được ghi trong baseline lấy về.
-Nhánh này không thay thế chúng. Owner ví/lead cần đưa lịch sử thay đổi đó vào
-repo riêng; database mới dựng từ baseline chưa có các RPC ví của server.
+Các hàm ví không nằm trong baseline. Từ ngày 28/10, mã nguồn đã có migration
+`20261028000100_wallet_rpc.sql` để cài các hàm này.
 
 Catalog hiện tại cũng không còn CHECK `users_driver_eligible` có trong baseline.
 Migration này không xóa/thêm lại CHECK đó trên server. Kiểm tra quyền đăng chuyến
@@ -73,7 +72,7 @@ Nguồn: [quy trình migration Supabase](https://supabase.com/docs/guides/deploy
 
 ## Chạy frontend và xem bản đồ
 
-Tại `D:\trip-vietmap-demo\team-repo-supabase`, chạy `npm run dev:web`.
+Tại thư mục gốc, chạy `npm run dev:web`.
 `web/.env.local` cần URL/key public Supabase và `VITE_VIETMAP_MAP_KEY` (Tilemap).
 REST key chỉ đặt ở backend. Mở http://127.0.0.1:5173.
 

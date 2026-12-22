@@ -46,14 +46,14 @@ function BookingCard({ booking, driverView, layout, trip, tripError, onChanged, 
   </span>;
   const price = booking.farePoints === null ? 'Chưa chốt giá' : booking.farePoints.toLocaleString('vi-VN') + ' điểm demo';
   const address = booking.pickupLabel + ' → ' + booking.dropoffLabel;
-  const paymentNotice = booking.paymentId ? 'Đã có giao dịch thanh toán.'
-    : 'Chưa có thanh toán được ghi nhận. Hành khách có thể thanh toán tại mục Ví điểm.';
+  const paymentNotice = booking.paymentId ? 'Đã thanh toán.'
+    : 'Chưa thanh toán. Hành khách có thể trả điểm trong Ví điểm.';
   const tripLink = <Link className={myRides ? 'button secondary' : undefined} to={'/chuyen-di/' + booking.tripId}>
-    Xem tuyến / quản lý trạng thái Trip
+    {driverView ? 'Quản lý chuyến' : 'Xem tuyến đường'}
   </Link>;
   const payLink = !driverView && booking.status === 'COMPLETED' && !booking.paymentId ? (
     <Link className="button primary" to={'/vi-diem?payBookingId=' + booking.id}>
-      Thanh toán điểm chuyến đi
+      Thanh toán bằng điểm
     </Link>
   ) : null;
   const actions: BookingAction[] = queueView && booking.actions.includes('confirmBooking')

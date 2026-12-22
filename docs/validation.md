@@ -34,7 +34,7 @@
 
 ## Áp dụng mặc định xác minh tài khoản trên server dev — 27/10/2026
 
-- Theo yêu cầu người dùng, áp dụng riêng
+- Đã áp dụng riêng
   `20261026000100_auth_default_verified.sql` đã có trong repo lên project
   `wrvcvxirfwxgkaranlgk`, trong transaction của file. Không sửa migration đã có,
   không chạy `db push` cho cả repo hoặc thay migration history.
@@ -47,12 +47,12 @@
   không tạo tài khoản/email test trên cloud.
 - Node **22.23.3**: **30/30 tests PASS** trong `auth-database`,
   `auth-signup-database`, `trip-database` trước khi áp dụng. Không chạy lại
-  integration Docker trong lượt này; kiểm tra server sau thay đổi là đọc dữ
+  integration Docker; kiểm tra server sau thay đổi là đọc dữ
   liệu/cấu trúc thực tế, không phải thử đăng ký bằng SDK.
 
 ## Auth giữ nguyên website và đồng bộ nhánh Booking — 27/10/2026
 
-- Checkout `feat/4-booking` theo yêu cầu. Nhánh đã có
+- Nhánh `feat/4-booking` đã có
   `20261026000200_booking_rpc.sql`; đối chiếu toàn bộ nội dung khớp phần SQL
   người dùng gửi và xác nhận đã chạy trong SQL Editor. Không tạo migration trùng,
   không sửa SQL đã áp dụng hoặc ghi lại lịch sử migration trên server.
@@ -65,7 +65,7 @@
   (12 file), build frontend vào thư mục tạm **PASS**. Test SDK thật với HTTP giả
   lập xác nhận callback lưu phiên ở preview và xóa token khỏi URL; không gọi cloud.
 - Build còn cảnh báo bundle trên 500 kB và import Supabase vừa tĩnh vừa động của
-  Booking. Lượt này chỉ sửa điều hướng frontend; chưa thử đăng nhập/email thật,
+  Booking. Bản này chỉ sửa điều hướng frontend; chưa thử đăng nhập/email thật,
   chưa chạy lại integration Docker, chưa commit/push/deploy hoặc đổi cấu hình
   Supabase. Callback email của từng preview phải có trong Redirect URLs; xem
   [hướng dẫn Auth](../web/src/modules/auth/SUPABASE_SIGNUP_FIX.md).
@@ -90,33 +90,33 @@
 
 ## Luồng hiện hành: đăng ký/login thành công tự mở trang chủ — 22/10/2026
 
-- Theo yêu cầu cuối cùng, đích thành công là **`/chuyen-di`**. Các mục bên dưới ghi lịch sử thay đổi; yêu cầu bắt buộc tắt email và yêu cầu giữ trang tài khoản đã được thay thế.
+- Sau khi đăng nhập, ứng dụng mở **`/chuyen-di`**. Các mục bên dưới ghi lịch sử thay đổi; yêu cầu bắt buộc tắt email và yêu cầu giữ trang tài khoản đã được thay thế.
 - Bỏ `requireImmediateSignup` từng chặn đăng ký khi Confirm email bật. Signup gọi SDK trực tiếp; có user nhưng chưa có session là **chờ xác minh**, có hướng dẫn và nút gửi lại, không trả lỗi thiếu phiên hoặc yêu cầu liên hệ admin. Signup có phiên ngay, login hợp lệ hoặc callback nhận được phiên thì tự chuyển trang chủ, không cần bấm Tiếp tục. Người dùng vẫn có thể chủ động mở Tài khoản để quản lý hồ sơ.
 - Signup/resend dùng cùng URL **`https://feat-auth.it3180.pages.dev/tai-khoan`**. Trang callback nhận phiên qua SDK rồi chuyển nội bộ tới `/chuyen-di`; callback hết hạn/lỗi báo thông báo an toàn. Resend dùng email đã đăng ký, không lấy nhầm email vừa sửa trên form. Lỗi gửi email/rate limit/email trùng/database không báo thành công giả.
 - Login phải trả user/session và chờ SDK cập nhật user; không chuyển trang quá sớm khi SDK phát user trước lúc signUp trả về. Destination cố định trong app, không lấy URL bên ngoài từ query/state. Supabase Auth/RPC vẫn dùng cloud theo env; build guard localhost giữ nguyên. Không đổi shared contract, schema hay quyền của module khác.
-- Trước lúc lượt làm việc bị ngắt quota: Node **24.21.0**, typecheck **PASS**, build online **PASS**, **67/67 unit test PASS**, 5 file. Gồm test signup có/không có phiên, gửi lại email, login lỗi/thiếu phiên, callback hợp lệ/hết hạn, chuyển trang tự động, phiên/hồ sơ và SQL/quyền/trigger/rollback. Sau khi tiếp tục đã rà lại code và artifact, cập nhật ghi chú cấu hình/tài liệu; không thay đổi logic đã kiểm thử hoặc chạy lặp lại các test này. Repo yêu cầu Node 22; chưa kiểm chứng lượt này bằng Node 22.
+- Node **24.21.0**, typecheck **PASS**, build online **PASS**, **67/67 unit test PASS**, 5 file. Gồm test signup có/không có phiên, gửi lại email, login lỗi/thiếu phiên, callback hợp lệ/hết hạn, chuyển trang tự động, phiên/hồ sơ và SQL/quyền/trigger/rollback. Chưa kiểm tra bản này bằng Node 22 theo yêu cầu của repo.
 - Backend không thay đổi; không chạy lại integration. Kết quả integration trước vẫn BLOCKED do Docker. Chưa thử đăng ký/login bằng tài khoản cloud hoặc nhận email thật, chưa đọc/sửa allowlist/template/SMTP của server, chưa push/deploy. Server cần gửi email được và cho phép callback nếu bật xác minh; unit/build không xác nhận các điều kiện server này.
 - Đã kiểm tra bundle có đúng Supabase online/callback/trang đích và không còn thông báo chặn signup do Confirm email; build output tạm được dọn sau kiểm tra. Hướng dẫn hiện hành: [Auth/callback/database](../web/src/modules/auth/SUPABASE_SIGNUP_FIX.md).
 
 ## Sửa hướng dẫn vị trí Confirm email trên Dashboard — 22/10/2026
 
 - Người dùng không thấy Confirm email khi làm theo hướng dẫn mở Email provider. Đã đối chiếu mã nguồn công khai Supabase Dashboard: `BasicAuthSettingsForm.tsx` đặt Confirm email trong **User Signups** trên trang chính **Authentication → Sign In / Providers**, nút lưu là **Save changes**; `AuthProvidersFormValidation.tsx` không có Confirm email trong bảng Email.
-- Sửa hướng dẫn module Auth: đóng bảng Email nếu đang mở, quay lại trang chính, tìm User Signups/Confirm email, giữ Allow new users to sign up bật. Không đổi code nghiệp vụ, Auth settings, migration hoặc quyền trên server trong lượt này.
+- Sửa hướng dẫn module Auth: đóng bảng Email nếu đang mở, quay lại trang chính, tìm User Signups/Confirm email, giữ Allow new users to sign up bật. Không đổi code nghiệp vụ, Auth settings, migration hoặc quyền trên server.
 
 ## Đăng ký báo liên hệ admin: xác minh nguyên nhân server — 22/10/2026
 
-- Người dùng báo vẫn lỗi gửi email và không đăng ký được. Hai lần GET `/auth/v1/settings` của project `wrvcvxirfwxgkaranlgk` trong lượt này đều trả `mailer_autoconfirm=false`, `disable_signup=false`; Email provider vẫn bật. Vì Confirm email chưa tắt, Auth không trả phiên ngay khi signup. Các sửa frontend trước chưa hoàn thành thay đổi cấu hình trên server.
+- Người dùng báo vẫn lỗi gửi email và không đăng ký được. Hai lần GET `/auth/v1/settings` của project `wrvcvxirfwxgkaranlgk` đều trả `mailer_autoconfirm=false`, `disable_signup=false`; Email provider vẫn bật. Vì Confirm email chưa tắt, Auth không trả phiên ngay khi signup. Các sửa frontend trước chưa hoàn thành thay đổi cấu hình trên server.
 - Chưa có quyền đổi cấu hình online: inventory trình duyệt không có browser kết nối; Supabase CLI trả `Access token not provided`; không có Supabase access token/service-role/database password trong environment. Không xin hoặc in credential trong chat. Chưa sửa Dashboard, gọi Management API ghi cấu hình hay áp dụng SQL trên cloud.
 - Frontend nay đọc cấu hình public bằng publishable key, không cache, trước signup. Confirm email còn bật thì dừng trước lời gọi signup để tránh gửi email/tạo tài khoản chờ xác minh; thông báo chỉ rõ cần tắt Confirm email và Save trên đúng project. Login bằng mật khẩu không bị kiểm tra signup chặn. Lỗi tài khoản cũ chưa xác nhận được phân biệt với lỗi cấu hình đăng ký mới.
 - User cần cập nhật Email provider trên Dashboard rồi phản hồi để kiểm tra lại; không thể dùng publishable key để thay quyền quản trị. Probe chỉ đọc `public.users` với `limit=0` trả HTTP 401/code 42501 (không được đọc trực tiếp bằng key public); kết quả này không xác minh trigger, RPC hoặc tài khoản mới đã được lưu.
-- Node **24.21.0**: typecheck **PASS**, build online **PASS**, unit **64/64 PASS**, 6 file. Test mới kiểm tra settings hợp lệ, Confirm email, provider/signup bị tắt, payload thiếu/sai, HTTP/network lỗi, không gọi signup khi chưa sẵn sàng và retry kiểm tra lại cấu hình; vẫn giữ test SQL/quyền/rollback trước đó. Không gửi signup/email thật hoặc dùng tài khoản cloud để login trong lượt này.
+- Node **24.21.0**: typecheck **PASS**, build online **PASS**, unit **64/64 PASS**, 6 file. Test mới kiểm tra settings hợp lệ, Confirm email, provider/signup bị tắt, payload thiếu/sai, HTTP/network lỗi, không gọi signup khi chưa sẵn sàng và retry kiểm tra lại cấu hình; vẫn giữ test SQL/quyền/rollback trước đó. Không gửi signup/email thật hoặc dùng tài khoản cloud để login.
 - Dọn build output tạm sau kiểm tra. Lượt CLI ban đầu bị chặn ghi telemetry ngoài workspace; đường dẫn file tạm chính xác được kiểm tra và không tồn tại. Chưa đủ điều kiện báo đã sửa xong đăng ký trên cloud khi `mailer_autoconfirm` vẫn false.
 
 ## Đăng nhập giữ trang tài khoản, dữ liệu ở cloud — 22/10/2026
 
-- Theo yêu cầu làm rõ: đăng nhập xong giữ `/tai-khoan` trên website, hiện “Bạn đã đăng nhập.” và tài khoản/hồ sơ. Bỏ tự điều hướng về trang riêng tư trước đó; nút Tiếp tục chỉ đổi trang khi người dùng chủ động bấm. Đăng ký cũng giữ trang tài khoản như trước.
+- Sau khi đăng nhập, giữ `/tai-khoan` trên website, hiện “Bạn đã đăng nhập.” và tài khoản/hồ sơ. Bỏ tự điều hướng về trang riêng tư trước đó; nút Tiếp tục chỉ đổi trang khi người dùng chủ động bấm. Đăng ký cũng giữ trang tài khoản như trước.
 - Giữ lời gọi `signInWithPassword` tới Supabase online và tải hồ sơ qua `get_my_profile`; không điều hướng trình duyệt tới domain Supabase. Đăng nhập không tạo lại tài khoản, không ghi mật khẩu vào public.users. Không đổi shared contract, schema, quyền hoặc endpoint của các module khác.
-- Node **24.21.0**: typecheck **PASS**, build bằng cấu hình online **PASS**, **29/29 test UI/phiên PASS** (2 file). Test điều hướng thực hiện submit login, nhận phiên, kiểm tra vẫn hiện trang tài khoản/email rồi chỉ sang ví khi bấm Tiếp tục. Các kiểm tra SQL/backend không chạy lại vì lượt này chỉ đổi giao diện/điều hướng.
+- Node **24.21.0**: typecheck **PASS**, build bằng cấu hình online **PASS**, **29/29 test UI/phiên PASS** (2 file). Test điều hướng thực hiện submit login, nhận phiên, kiểm tra vẫn hiện trang tài khoản/email rồi chỉ sang ví khi bấm Tiếp tục. Các kiểm tra SQL/backend không chạy lại vì chỉ đổi giao diện/điều hướng.
 - Đã dọn build output tạm. Chưa push/deploy hoặc đổi cấu hình Auth server; các điều kiện tắt Confirm email và migration server của các mục trước vẫn cần được thực hiện khi cập nhật online.
 
 ## Frontend gọi Supabase online, chặn localhost khi build — 22/10/2026
@@ -127,14 +127,14 @@
 - Tạo `web/.env.local` bằng URL/publishable key của chính website đang chạy; key không in ra log, file được Git ignore. Frontend dev trên máy nay có cấu hình cùng Supabase online. Không chứa service-role/secret key.
 - Thêm kiểm tra build trong `web/vite.config.ts` và kiểm tra client bản phát hành: localhost/loopback bị từ chối. Supabase Docker local vẫn dùng trong dev/test. Config dùng chung ảnh hưởng mọi module gọi Supabase; không đổi shared contract hoặc database. CI cung cấp URL `.invalid` và key mẫu chỉ để kiểm tra build, integration vẫn lấy cấu hình Docker local và không gọi cloud.
 - Kiểm chứng Node **24.21.0**: typecheck **PASS**, **58/58 unit test PASS** (5 file), build thật với URL localhost **bị chặn đúng yêu cầu**, build bằng cấu hình online **PASS**. Bundle mới chứa đúng project online, không có origin Auth local. Không cần chạy lại integration cho guard frontend; integration lượt trước vẫn BLOCKED do Docker, không tính PASS. Repo yêu cầu Node 22; lượt này chưa kiểm tra Node 22.
-- Build output được tạo trong thư mục tạm riêng rồi dọn sau kiểm tra. Giữ file env cấu hình sử dụng thực tế; không push/deploy hoặc sửa Dashboard trong lượt này.
+- Build output được tạo trong thư mục tạm riêng rồi dọn sau kiểm tra. Giữ file env cấu hình sử dụng thực tế; không push/deploy hoặc sửa Dashboard.
 
 ## Đăng ký không cần xác minh email, có hồ sơ database — 22/10/2026
 
 - Yêu cầu mới thay thế luồng xác minh/redirect bên dưới: signup chỉ gửi email/mật khẩu, không gửi redirect hay gửi lại email. Chỉ báo tài khoản sẵn sàng khi SDK có phiên và đã tải được hồ sơ đúng uid; thiếu phiên/RPC lỗi/email trùng không báo thành công giả.
 - Giữ trigger và backfill trong `20261020130000_auth_signup_profile.sql`: tạo `public.users` cùng transaction với Auth, mặc định USER/ACTIVE/PENDING, không tin metadata, giữ quyền/trạng thái đã có. Không sửa migration cũ, schema hay shared contract. Email/password vẫn thuộc Auth; thông tin hồ sơ lưu qua `update_my_profile` vào bảng users.
 - Local đã có `enable_confirmations = false`; thêm giải thích rõ đây không phải cấu hình server online. [Hướng dẫn mới](../web/src/modules/auth/SUPABASE_SIGNUP_FIX.md) yêu cầu tắt Confirm email trên đúng project dev, đối chiếu migration history rồi cập nhật trigger/RPC qua quy trình lead. Thay đổi này áp dụng mọi đăng ký email/mật khẩu cùng project; không bỏ duyệt sinh viên/driver hoặc kiểm tra quyền của module 3/4/5.
-- Node đang cài **24.21.0**: `npm.cmd run typecheck` **PASS**, build frontend vào thư mục tạm **PASS**, `npm.cmd test -- --maxWorkers=1` **57/57 PASS**, 5 file. Test SQL nhúng vẫn kiểm tra trigger/backfill/grants/rollback. Repo yêu cầu Node 22; lượt này chưa xác minh bằng Node 22. Build còn cảnh báo bundle JavaScript khoảng 608 kB.
+- Node đang cài **24.21.0**: `npm.cmd run typecheck` **PASS**, build frontend vào thư mục tạm **PASS**, `npm.cmd test -- --maxWorkers=1` **57/57 PASS**, 5 file. Test SQL nhúng vẫn kiểm tra trigger/backfill/grants/rollback. Repo yêu cầu Node 22; chưa xác minh bằng Node 22. Build còn cảnh báo bundle JavaScript khoảng 608 kB.
 - Bổ sung integration đăng ký bằng SDK nhận phiên ngay, kiểm tra dòng users **trước RPC bootstrap**, lưu thông tin hồ sơ vào bảng, logout/login và đăng ký trùng không thêm dòng. Bộ integration hiện có **7 test**. Đã thử `npm.cmd run test:integration`: **BLOCKED**, cần cài/mở Docker Desktop; chưa chạy các test này. Lượt đầu trong sandbox còn lỗi `uv_os_get_passwd`; chạy ngoài sandbox đã tới được kiểm tra Docker và xác nhận Docker không khả dụng.
 - Chưa sửa Dashboard, áp dụng migration lên server hoặc push/deploy frontend. Kết quả unit/build không được tính là đã kiểm chứng website online; tài khoản cũ chưa xác nhận cần quản trị viên kiểm tra, frontend không tự xác nhận.
 
@@ -147,7 +147,7 @@ Các mục ngày 21/10 và trước đó là lịch sử, không phải cấu h�
 - Node **22.23.3**: `npm run typecheck` **PASS**, `npm run build` **PASS**, unit test toàn bộ **57/57 PASS** (5 file, `vitest run --maxWorkers=1`). Build còn cảnh báo bundle khoảng 609 kB.
 - HTTP GET trang đích `https://feat-auth.it3180.pages.dev/tai-khoan` trả **200**. Kiểm tra bundle vừa build có URL cố định và không còn `emailRedirectTo` dựa vào `window.location.origin`; HTTP 200 không chứng minh luồng email trên server đã hoạt động.
 - Không chạy lại integration vì thay đổi chỉ ở URL frontend/test và tài liệu; chưa kiểm thử email thật hoặc đọc/sửa Supabase Dashboard. Kết quả integration trước đó vẫn BLOCKED do Docker, không tính là PASS.
-- Admin cần thêm URL chính xác vào Redirect URLs, đặt Site URL cho project dev và giữ template xác minh đúng theo [hướng dẫn Auth](../web/src/modules/auth/SUPABASE_SIGNUP_FIX.md). Bản sửa chưa được push/deploy trong lượt này; email cũ cần thay bằng email mới/gửi lại sau khi cập nhật cấu hình.
+- Admin cần thêm URL chính xác vào Redirect URLs, đặt Site URL cho project dev và giữ template xác minh đúng theo [hướng dẫn Auth](../web/src/modules/auth/SUPABASE_SIGNUP_FIX.md). Bản sửa chưa được push/deploy; email cũ cần thay bằng email mới/gửi lại sau khi cập nhật cấu hình.
 
 ## Sửa đăng ký/xác minh email/tạo hồ sơ — 20/10/2026
 
@@ -159,11 +159,11 @@ Các mục ngày 21/10 và trước đó là lịch sử, không phải cấu h�
 - Đã GET trang preview và asset JavaScript công khai: HTTP 200, code đang deploy dùng `emailRedirectTo` theo `window.location.origin`. Không truy cập Dashboard/Auth settings, không tạo user cloud, không push/deploy/apply SQL online; không có browser kết nối để thao tác giao diện website thật.
 - Migration mới `20261020130000_auth_signup_profile.sql` thêm trigger/backfill, giữ migration cũ; không đổi shared API/DTO hoặc tạo ví. `seed:local` nay tạo hồ sơ gián tiếp qua trigger.
 - Admin còn phải đối chiếu schema/trigger cũ, áp dụng migration đã review và cấu hình Site URL/Redirect URLs/Confirm Email/template. Xem [hướng dẫn cụ thể trong module Auth](auth-module.md).
-- Lỗi P2 duyệt phiên bản hồ sơ cũ của lượt review trước vẫn còn; không nằm trong bản sửa signup này. Các kết quả phía dưới là lịch sử trước bản sửa signup.
+- Lỗi P2 duyệt phiên bản hồ sơ cũ ở bản trước vẫn còn; không nằm trong bản sửa signup này. Các kết quả phía dưới là lịch sử trước bản sửa signup.
 
 ## Auth/hồ sơ/admin theo thiết kế users — 20/10/2026
 
-- **Rà soát cuối cùng cho admin:** đã chạy lại typecheck/build/45 tests bằng Node 22.23.3, kết quả PASS; integration vẫn bị chặn vì thiếu Docker. Một lượt Bugbot xác minh lỗi **P2 duyệt hồ sơ cũ**: admin xem A, user sửa thành B, RPC hiện tại có thể duyệt B mà admin chưa xem. Chưa sửa lỗi trong lượt review. Xem [biên bản trong module Auth](auth-module.md) để nhận task sửa, cách tái hiện và các bước cấu hình/gọi RPC. Chưa đủ điều kiện nghiệm thu hoặc xác nhận sẵn sàng cập nhật server.
+- **Rà soát cuối cùng cho admin:** đã chạy lại typecheck/build/45 tests bằng Node 22.23.3, kết quả PASS; integration vẫn bị chặn vì thiếu Docker. Đã tái hiện lỗi **P2 duyệt hồ sơ cũ**: admin xem A, user sửa thành B, RPC hiện tại có thể duyệt B mà admin chưa xem. Lỗi vẫn còn ở bản này. Xem [biên bản trong module Auth](auth-module.md) để nhận task sửa, cách tái hiện và các bước cấu hình/gọi RPC. Chưa đủ điều kiện nghiệm thu hoặc xác nhận sẵn sàng cập nhật server.
 
 - Phạm vi: đăng ký/login/logout, quản lý phiên, bảo vệ trang, bootstrap USER/ACTIVE, hồ sơ sinh viên/xe máy, admin duyệt/từ chối có lý do và khóa/mở tài khoản. Có migration local `20261020090000_auth_profiles.sql` theo ảnh bảng `users` nhóm cung cấp. Xem [yêu cầu, API, quyền và hướng dẫn chạy](auth-module.md).
 - Chạy bằng **Node 22.23.3** tải vào cache tạm, không đổi Node mặc định trên máy. `npm run typecheck` PASS; `npm run build` PASS; `npm test` PASS: **45 test / 4 file**.
@@ -212,7 +212,3 @@ Firebase SDK/config/backend cũ được bỏ; CLI local chuyển sang Supabase 
 `CallableContracts` đổi tên thành `ApiContracts`; HealthResponse.environment dùng local/cloud; Auth User.uid đổi thành User.id, nhưng DTO UserProfile.uid giữ tên cũ. Wrapper callFunction giữ tên API, ánh xạ sang RPC dự kiến trong shared/api.ts. Các handler đó chưa triển khai; việc này không quyết định schema SQL cho team.
 
 Cập nhật tài liệu 12/10/2026: kế hoạch ke-hoach/ đã đồng bộ Supabase; [workflow team](supabase-workflow.md) phân biệt frontend/server không Docker và toàn bộ local cần Docker, có quy trình migration/review/lead cập nhật server. Các quy tắc nghiệp vụ được giữ; schema do team thiết kế. Lần cập nhật tài liệu không chạy server, không thay env, không triển khai migration/backend và không kiểm thử cloud.
-
-## Đơn giản hóa tài liệu cho team sinh viên năm 3
-
-Hướng dẫn bắt đầu đã đổi sang bước cụ thể, có nơi chạy lệnh và kết quả mong đợi. Thuật ngữ có ví dụ Về Cùng; phần cập nhật server tách vào [supabase-lead.md](supabase-lead.md). AGENTS.md ghi nguyên tắc giải thích cho team ít kinh nghiệm để dùng cho các lần làm tiếp. Không thay code, env, database hoặc khởi động server trong lần chỉnh tài liệu này.

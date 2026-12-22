@@ -26,6 +26,14 @@ type FeedbackNotice = {
   text: string;
 };
 
+const entryLabels: Record<LedgerEntry['kind'], string> = {
+  INITIAL_GRANT: 'Cấp điểm ban đầu',
+  DEMO_TOP_UP: 'Thêm điểm thử',
+  RIDE_PAYMENT: 'Thanh toán chuyến đi',
+  DRIVER_INCOME: 'Thu nhập tài xế',
+  APP_FEE: 'Phí dịch vụ demo',
+};
+
 export function WalletsPage() {
   const { user, loading: authLoading } = useSession();
   const [searchParams] = useSearchParams();
@@ -39,7 +47,6 @@ export function WalletsPage() {
   const topUpInFlight = useRef(false);
   const [feedback, setFeedback] = useState<FeedbackNotice | null>(null);
 
-  // Thanh toán chuyến đi qua bookingId
   const [bookingIdInput, setBookingIdInput] = useState(searchParams.get('payBookingId') || '');
   const [isPaying, setIsPaying] = useState(false);
 
@@ -90,7 +97,6 @@ export function WalletsPage() {
     }
   }, [user?.id]);
 
-  // Xử lý nạp cố định 100.000 điểm thử (idempotent qua requestId)
   const handleTopUp = async () => {
     if (!user || topUpInFlight.current) return;
     topUpInFlight.current = true;
@@ -117,7 +123,7 @@ export function WalletsPage() {
       setFeedback({
         scope: 'wallet',
         tone: 'success',
-        text: 'Đã cộng thành công 100.000 điểm thử nghiệm vào ví!',
+        text: 'Đã thêm 100.000 điểm thử.',
       });
     } catch (err) {
       setFeedback({ scope: 'wallet', tone: 'warning', text: walletError(err) });
@@ -159,7 +165,7 @@ export function WalletsPage() {
       setFeedback({
         scope: 'payment',
         tone: 'success',
-        text: `Thanh toán thành công ${res.payment.farePoints.toLocaleString('vi-VN')} điểm cho chuyến đi #${res.payment.bookingId}!`,
+        text: `Đã trả ${res.payment.farePoints.toLocaleString('vi-VN')} điểm cho chuyến #${res.payment.bookingId}.`,
       });
     } catch (err) {
       setFeedback({
@@ -180,23 +186,6 @@ export function WalletsPage() {
     await executePayBooking(bookingIdInput);
   };
 
-  const getKindLabel = (kind: LedgerEntry['kind']) => {
-    switch (kind) {
-      case 'INITIAL_GRANT':
-        return 'Cấp điểm ban đầu';
-      case 'DEMO_TOP_UP':
-        return 'Thêm điểm thử nghiệm';
-      case 'RIDE_PAYMENT':
-        return 'Thanh toán chuyến đi';
-      case 'DRIVER_INCOME':
-        return 'Thu nhập tài xế';
-      case 'APP_FEE':
-        return 'Phí mô phỏng hệ thống';
-      default:
-        return kind;
-    }
-  };
-
   return (
     <div className="inner-page">
       <header className="page-heading">
@@ -204,7 +193,7 @@ export function WalletsPage() {
           <h1>Ví điểm</h1>
           <p>Xem số điểm demo và thanh toán các chuyến đã hoàn thành.</p>
         </div>
-        <span className="status-pill amber">Mô phỏng học phần · Không dùng tiền thật</span>
+        <span className="status-pill amber">Không dùng tiền thật</span>
       </header>
 
       {feedback?.scope === 'wallet' && (
@@ -229,7 +218,7 @@ export function WalletsPage() {
                 <span className="balance-icon-box">
                   <WalletCards size={24} />
                 </span>
-                <span className="balance-badge">Điểm mô phỏng</span>
+                <span className="balance-badge">Điểm demo</span>
               </div>
               {user && (
                 <button
@@ -265,7 +254,7 @@ export function WalletsPage() {
                   {wallet ? `${wallet.balancePoints.toLocaleString('vi-VN')} điểm` : '0 điểm'}
                 </p>
                 <p className="balance-caption">
-                  Tài khoản: <strong>{user.email || user.id}</strong>. Mỗi thành viên có một ví điểm riêng biệt.
+                  <strong>{user.email || user.id}</strong>
                 </p>
                 <button
                   type="button"
@@ -280,30 +269,30 @@ export function WalletsPage() {
             )}
           </div>
           <p className="wallet-footnote">
-            Điểm chỉ phục vụ mô phỏng môn học, không có giá trị tiền tệ và không thể quy đổi.
+            Điểm demo chỉ dùng trong Về Cùng và không thể đổi thành tiền.
           </p>
         </section>
 
         <section className="wallet-explainer">
           <div className="wallet-explainer-head">
             <CircleHelp size={22} />
-            <h2>Nguyên tắc tính điểm minh bạch</h2>
+            <h2>Cách tính điểm</h2>
           </div>
           <p>
-            Ví mô phỏng cách chia sẻ chi phí xăng xe giữa sinh viên cùng trường, không liên kết ngân hàng hay ví điện tử thật.
+            Ví dụ, nếu bạn đi 2 km, bạn trả 10.000 điểm. Tài xế nhận 9.000 điểm sau khi trừ phí.
           </p>
           <div className="wallet-rules">
             <div className="wallet-rule">
-              <span>Đơn giá tham khảo</span>
+              <span>Đơn giá</span>
               <strong>5.000 điểm / km</strong>
             </div>
             <div className="wallet-rule">
-              <span>Thời điểm đối soát</span>
-              <strong>Sau khi bạn xuống xe (COMPLETED)</strong>
+              <span>Thanh toán</span>
+              <strong>Sau khi tài xế xác nhận trả khách</strong>
             </div>
             <div className="wallet-rule">
-              <span>Phí hệ thống mô phỏng</span>
-              <strong>10% làm tròn xuống</strong>
+              <span>Phí dịch vụ demo</span>
+              <strong>10%, làm tròn xuống</strong>
             </div>
           </div>
           {!user && (
@@ -315,7 +304,6 @@ export function WalletsPage() {
         </section>
       </div>
 
-      {/* Khối thanh toán chuyến đi đã hoàn thành */}
       {user && (
         <section className="payment-box">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -330,7 +318,7 @@ export function WalletsPage() {
             )}
           </div>
           <p style={{ fontSize: 13.5, color: 'var(--muted)', marginBottom: 18 }}>
-            Sau khi tài xế đánh dấu đã trả khách (COMPLETED), bạn có thể chọn chuyến cần thanh toán trong danh sách cuộn bên dưới hoặc nhập mã Booking ID.
+            Chọn một chuyến bên dưới hoặc nhập mã đặt chuyến.
           </p>
 
           {unpaidBookings.length > 0 && (
@@ -367,7 +355,8 @@ export function WalletsPage() {
             <div className="form-input" style={{ flex: '1 1 260px', minHeight: 48 }}>
               <input
                 type="text"
-                placeholder="Nhập mã đặt chuyến (Booking UUID)"
+                aria-label="Mã đặt chuyến"
+                placeholder="Nhập mã đặt chuyến"
                 value={bookingIdInput}
                 onChange={(e) => setBookingIdInput(e.target.value)}
                 required
@@ -400,7 +389,6 @@ export function WalletsPage() {
         </section>
       )}
 
-      {/* Lịch sử điểm (Ledger Entries) */}
       <section className="transactions" aria-labelledby="transactions-title">
         <div className="transactions-head">
           <h2 id="transactions-title">Lịch sử điểm</h2>
@@ -426,7 +414,7 @@ export function WalletsPage() {
             </span>
             <div>
               <h3>Chưa có giao dịch nào</h3>
-              <p>Khi bạn nhận điểm khởi tạo, nạp thử hoặc thanh toán chuyến đi, lịch sử sẽ xuất hiện tại đây.</p>
+              <p>Các lần nhận và trả điểm sẽ hiện ở đây.</p>
             </div>
           </div>
         ) : (
@@ -440,7 +428,7 @@ export function WalletsPage() {
                       {isPositive ? <ArrowDownLeft size={20} /> : <ArrowUpRight size={20} />}
                     </div>
                     <div className="transaction-text">
-                      <h3>{getKindLabel(entry.kind)}</h3>
+                      <h3>{entryLabels[entry.kind]}</h3>
                       <p>
                         {new Date(entry.createdAtMs).toLocaleString('vi-VN')} &bull; Mã tham chiếu: {entry.referenceId}
                       </p>

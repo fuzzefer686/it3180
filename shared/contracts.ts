@@ -1,7 +1,6 @@
 import type { TripApiContracts } from './trips.ts';
 import { z } from 'zod';
 
-// Owner: lead; đổi contract phải báo module sử dụng.
 export const roleSchema = z.enum(['USER', 'DRIVER', 'ADMIN']);
 export type Role = z.infer<typeof roleSchema>;
 export const userStatusSchema = z.enum(['ACTIVE', 'LOCKED']);
@@ -42,7 +41,7 @@ export const bookingStatusSchema = z.enum(['WAITING', 'CONFIRMED', 'ONBOARD', 'C
 export type TripStatus = z.infer<typeof tripStatusSchema>;
 export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 
-// API dùng milliseconds; PostgreSQL dùng timestamptz, chuyển ở backend boundary.
+// Các hàm SQL đổi thời gian từ timestamptz sang mili giây.
 export interface RouteStop {
   id: string; label: string; order: number;
   latitude: number; longitude: number;
@@ -88,7 +87,7 @@ export interface ApiContracts extends TripApiContracts {
   getBookingPayment: { input: { bookingId: string }; output: { payment: Payment | null } };
 }
 
-// Các tên/input dự kiến dưới đây chưa có handler; owner chốt qua PR trước khi dùng.
+// Kiểu nhập cũ. Booking kiểm tra dữ liệu trong booking-api.ts, ví dùng shared/api.ts.
 export interface PlannedInputs {
   requestRide: { tripId: string; pickupStopId: string; dropoffStopId: string; requestId: string };
   confirmBooking: { bookingId: string };

@@ -26,7 +26,7 @@ it('SELECT trong CI trả mảng trực tiếp: đọc được count, hồ sơ 
   expect(localQuery('select id from public.users where false')).toEqual([]);
 });
 
-it('SELECT ở chế độ agent đọc được rows JSON', () => {
+it('SELECT đọc được kết quả trong trường rows', () => {
   mocks.exec.mockReturnValueOnce('{"rows":[{"count":1}]}');
   expect(localQuery('select count(*) from public.users')).toEqual([{ count: 1 }]);
 });

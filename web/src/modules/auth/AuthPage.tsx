@@ -73,9 +73,17 @@ export function AuthPage() {
     pending.current = true; setBusy(true); clearMessages();
     try {
       await disablePush().catch(() => {});
-      const { error } = await supabase.auth.signOut(); if (error) throw error; setSignupResult(null); setResendNotice(''); setAuthCompleted(false); }
-    catch (err) { setError(errorMessage(err)); }
-    finally { pending.current = false; setBusy(false); }
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setSignupResult(null);
+      setResendNotice('');
+      setAuthCompleted(false);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
 
   async function resendConfirmation() {
@@ -96,7 +104,7 @@ export function AuthPage() {
 
   return <div className="inner-page account-page">
     <header className="page-heading">
-      <div><h1>Tài khoản</h1><p>Một hồ sơ sinh viên rõ ràng, thêm an tâm trên mỗi chặng đường về cùng.</p></div>
+      <div><h1>Tài khoản</h1><p>{user ? 'Cập nhật thông tin cá nhân và xe máy.' : 'Đăng nhập để tìm chuyến hoặc đăng chuyến của bạn.'}</p></div>
     </header>
     {signupResult && (
       <section className="notice signup-feedback" aria-labelledby="signup-result-title">
@@ -106,10 +114,10 @@ export function AuthPage() {
             <h2 id="signup-result-title">{signupResult.requiresConfirmation && !signupConfirmed
               ? 'Kiểm tra email để hoàn tất đăng ký' : signupProfileReady ? 'Tài khoản đã sẵn sàng' : 'Đang hoàn tất hồ sơ tài khoản'}</h2>
             <p>{signupResult.requiresConfirmation && !signupConfirmed
-              ? `Vui lòng mở email xác minh gửi tới ${signupResult.email}. Sau khi xác minh thành công, liên kết sẽ đưa bạn về website Về Cùng. Nếu đã có tài khoản, hãy đăng nhập.`
-              : signupProfileReady ? 'Bạn đã đăng nhập và hồ sơ đã được lưu. Bạn có thể hoàn thiện hồ sơ sinh viên bên dưới.'
-              : profileError ? 'Tài khoản đăng nhập đã được tạo nhưng chưa tải được hồ sơ. Vui lòng dùng nút Tải lại hồ sơ bên dưới.'
-                : 'Tài khoản đăng nhập đã được tạo. Đang tải hồ sơ của bạn.'}</p>
+              ? `Mở liên kết trong email gửi tới ${signupResult.email} để xác minh tài khoản. Nếu đã có tài khoản, hãy đăng nhập.`
+              : signupProfileReady ? 'Đã lưu hồ sơ. Bạn có thể bổ sung thông tin bên dưới.'
+              : profileError ? 'Đã tạo tài khoản. Chọn “Tải lại hồ sơ” để thử lại.'
+                : 'Đã tạo tài khoản. Đang tải hồ sơ…'}</p>
           </div>
           {signupResult.requiresConfirmation && !signupConfirmed && <button className="text-button" type="button" disabled={busy} onClick={resendConfirmation}>{busy ? 'Đang xử lý...' : 'Gửi lại email xác minh'}</button>}
           {resendNotice && <p className="form-notice" role="status">{resendNotice}</p>}
@@ -134,8 +142,7 @@ export function AuthPage() {
           {error && <p className="form-error" role="alert">{error}</p>}
           {profile && <ProfileForm profile={profile} onSaved={refreshProfile}/>}
         </> : <>
-          <h2>{signingUp ? 'Tạo tài khoản Về Cùng.' : 'Chào bạn trở lại.'}</h2>
-          <p className="account-description">{signingUp ? 'Đăng ký bằng email và mật khẩu để tạo tài khoản Về Cùng.' : 'Đăng nhập để quản lý tài khoản và hồ sơ của bạn.'}</p>
+          <h2>{signingUp ? 'Tạo tài khoản' : 'Đăng nhập'}</h2>
           <form className="login-form" onSubmit={submit} noValidate aria-busy={busy}>
             <div className="form-field"><label htmlFor="email">Email</label><div className="form-input"><Mail size={18}/><input id="email" name="email" type="email" autoComplete="username" placeholder="Email của bạn" value={email} required disabled={busy} onChange={event => { setEmail(event.target.value); clearMessages(); }}/></div></div>
             <div className="form-field">
@@ -145,7 +152,7 @@ export function AuthPage() {
                 <input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={signingUp ? 'new-password' : 'current-password'} placeholder={signingUp ? 'Ít nhất 8 ký tự' : 'Nhập mật khẩu'} value={password} required minLength={signingUp ? 8 : undefined} disabled={busy} aria-describedby={signingUp ? 'password-hint' : undefined} onChange={event => { setPassword(event.target.value); clearMessages(); }}/>
                 <button className="icon-button" type="button" disabled={busy} aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
               </div>
-              {signingUp && <p id="password-hint" className="field-hint">Tối thiểu 8 ký tự; server có thể yêu cầu mật khẩu mạnh hơn.</p>}
+              {signingUp && <p id="password-hint" className="field-hint">Dùng ít nhất 8 ký tự.</p>}
             </div>
             {signingUp && <div className="form-field"><label htmlFor="confirm-password">Nhập lại mật khẩu</label><div className="form-input"><LockKeyhole size={18}/><input id="confirm-password" name="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} required disabled={busy} onChange={event => { setConfirmPassword(event.target.value); clearMessages(); }}/></div></div>}
             {error && <p className="form-error" role="alert">{error}</p>}
@@ -157,12 +164,12 @@ export function AuthPage() {
       <aside className="account-story">
         <img src="/images/ride-home.jpg" srcSet="/images/ride-home-small.jpg 720w, /images/ride-home-medium.jpg 960w, /images/ride-home.jpg 1400w" sizes="(min-width: 768px) 50vw, calc(100vw - 40px)" width="1400" height="933" loading="lazy" decoding="async" alt="Chuyến đi xe máy qua những cánh đồng xanh"/>
         <div className="account-story-body">
-          <ShieldCheck size={24}/><h2>Biết người đi cùng.<br/>An tâm trên đường.</h2>
-          <p>Hồ sơ sinh viên và quy trình duyệt tài xế giúp cộng đồng ghép xe minh bạch, văn minh.</p>
+          <ShieldCheck size={24}/><h2>Trước khi đi cùng</h2>
+          <p>Bạn có thể xem điều kiện đặt chuyến và đăng chuyến ngay trong hồ sơ.</p>
           <ul className="trust-points">
-            <li><CheckCircle2 size={16}/><span>Thông tin trường học & mã sinh viên (dữ liệu demo)</span></li>
-            <li><CheckCircle2 size={16}/><span>Khai báo xe máy rõ ràng trước khi mở quyền đăng chuyến</span></li>
-            <li><CheckCircle2 size={16}/><span>Phân quyền bảo mật trực tiếp tại cơ sở dữ liệu</span></li>
+            <li><CheckCircle2 size={16}/><span>Chỉ dùng dữ liệu mẫu, không gửi giấy tờ thật.</span></li>
+            <li><CheckCircle2 size={16}/><span>Thêm loại xe và biển số nếu bạn muốn cầm lái.</span></li>
+            <li><CheckCircle2 size={16}/><span>Xem yêu cầu đã gửi ở mục Chuyến của tôi.</span></li>
           </ul>
         </div>
       </aside>

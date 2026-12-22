@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getPlace, searchPlaces } from '../trips/vietmap.ts';
 import { TripError } from '../../../shared/trip-errors.ts';
 
-// Booking geocoding only: no route writes, no client REST key and no driver requirement.
+// Hành khách có thể tra địa chỉ mà không cần quyền tài xế.
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('search'), text: z.string().trim().min(2).max(200) }).strict(),
   z.object({ action: z.literal('place'), refId: z.string().min(1).max(2000) }).strict(),

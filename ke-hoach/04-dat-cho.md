@@ -1,6 +1,6 @@
 # Người 4 — Đặt chuyến và hàng chờ
 
-Team là sinh viên năm 3. Làm từng task nhỏ, đọc [workflow](../docs/supabase-workflow.md) để biết chạy app và giao code. Đây là kế hoạch cần triển khai; chưa có bảng/API ứng dụng.
+[Thông báo đặt chuyến](../docs/booking-push.md) · [Quy trình Supabase](../docs/supabase-workflow.md)
 
 **Mục tiêu:** khách gửi yêu cầu, driver nhận một người, theo dõi đón/trả. V1 không cần thuật toán xếp hàng hoặc giữ chỗ theo nhiều đoạn.
 
@@ -51,20 +51,3 @@ WAITING → CONFIRMED → ONBOARD → COMPLETED; có REJECTED/CANCELLED/EXPIRED.
 - Chỉ driver chủ Trip đón/trả khách; contact chỉ hiện sau confirmed.
 
 Thứ tự: thống nhất dữ liệu/giá → hàng chờ/nhận khách/đón/trả → test cùng 3/5. Reviewer: 3. Viết lại bằng lời các trạng thái Booking và kết quả test nhận trùng.
-
-## Prompt gửi Agent
-
-```text
-Team tôi là sinh viên năm 3, ít kinh nghiệm.
-Chỉ làm task nhỏ được giao; giải thích từ lạ, mục đích, cách làm và kết quả test để tôi hiểu.
-Tôi là người 4.
-Đọc README.md, docs/contracts.md, docs/supabase-workflow.md và ke-hoach/04-dat-cho.md.
-Với task tôi giao tiếp theo, làm giao diện/backend/test Booking/queue/giá trên Supabase Postgres/RPC; chốt bảng và quyền truy cập, transaction/khóa/constraints với 3/5 rồi viết migration.
-uid từ phiên đã xác minh, eligibility từ dữ liệu server của 2; client không sửa Booking/giá trực tiếp.
-WAITING chưa giữ chỗ, driver chọn thủ công, một khách/Trip.
-Transaction bảo vệ confirm/start/cancel đồng thời, request hoạt động tripId/uid và retry; pickup đánh dấu đã phục vụ, không xóa khi dropoff.
-Server quyết định cutoff/giá.
-Nhận route của 3, bàn giao COMPLETED/giá/phí cho 5, chỉ DEMO_WALLET.
-Test quyền/cutoff/cancel/concurrent trên Supabase local Docker, không cloud thật trong CI.
-Giải thích ngắn để tôi hiểu, không sửa module khác hoặc deploy cloud.
-```

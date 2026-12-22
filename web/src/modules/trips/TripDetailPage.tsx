@@ -12,8 +12,8 @@ import { distanceText, estimatedPointsText, tripErrorText, tripStatusText, tripS
 
 const preloadRouteMap = () => import('./RouteMap');
 const RouteMap = lazy(() => preloadRouteMap().then(module => ({ default: module.RouteMap })));
-const pickupRequiredNotice = 'Không thể kết thúc chuyến khi chưa đón khách đã nhận. Khi khách lên xe, hãy bấm “Đã đón khách” trong “Hàng chờ và khách của chuyến”. Sau khi khách xuống xe, bấm “Đã trả khách” rồi mới kết thúc chuyến.';
-const dropoffRequiredNotice = 'Không thể kết thúc chuyến khi chưa trả khách. Khi khách đã xuống xe, hãy bấm “Đã trả khách” trong “Hàng chờ và khách của chuyến”, rồi thử kết thúc chuyến lại.';
+const pickupRequiredNotice = 'Bạn chưa xác nhận đón khách. Chọn “Đã đón khách” khi khách lên xe và “Đã trả khách” khi khách xuống xe trước khi kết thúc chuyến.';
+const dropoffRequiredNotice = 'Khi khách xuống xe, chọn “Đã trả khách” rồi kết thúc chuyến.';
 
 export function TripDetailPage() {
   const { tripId } = useParams();
@@ -136,7 +136,7 @@ export function TripDetailPage() {
             tripId={trip.id} onChanged={() => setRefresh(value => value + 1)} />}
           {!isOwner && <div className="trip-panel">
             <h2>Quãng đường bạn muốn đi</h2>
-            <p className="trip-muted">Chọn điểm đón và điểm trả dọc lộ trình để tra cứu khoảng cách thực tế trên tuyến.</p>
+            <p className="trip-muted">Chọn điểm đón và điểm trả để xem quãng đường và số điểm dự kiến.</p>
             <div className="trip-field">
               <label className="trip-field"><span>Điểm đón</span>
                 <select aria-label="Điểm đón" value={pickup} disabled={bookingPending} onChange={event => {
@@ -154,7 +154,7 @@ export function TripDetailPage() {
             <div className="trip-segment-box">
               {distance !== null && <>
                 <div className="trip-segment-row"><span>Khoảng cách theo tuyến</span><strong>{distanceText(distance)}</strong></div>
-                <div className="trip-segment-row"><span className="trip-muted">Điểm mô phỏng dự kiến (5.000đ/km)</span><span className="status-pill amber">{estimatedPointsText(distance)}</span></div>
+                <div className="trip-segment-row"><span className="trip-muted">Ước tính theo mức 5.000 điểm/km</span><span className="status-pill amber">{estimatedPointsText(distance)}</span></div>
               </>}
               {distance === null && !distanceError && <p role="status" className="trip-muted">Đang lấy khoảng cách…</p>}
               {distanceError && <p role="alert" className="form-error">{distanceError}</p>}

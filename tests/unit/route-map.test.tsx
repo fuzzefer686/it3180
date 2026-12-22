@@ -134,7 +134,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('RouteMap & TripDetailPage VietMap kiểm thử chuyên sâu', () => {
+describe('Bản đồ và chi tiết chuyến đi', () => {
   it('hiển thị thông báo rõ ràng và không khởi tạo WebGL Map khi thiếu VITE_VIETMAP_MAP_KEY', () => {
     vi.stubEnv('VITE_VIETMAP_MAP_KEY', '');
     render(<RouteMap stops={sampleStops} route={sampleRoute} />);

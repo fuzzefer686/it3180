@@ -29,7 +29,7 @@ export function DriverBookingList({ group }: { group: BookingGroup }) {
     async function load() {
       try {
         const result = await callFunction('listTrips', { mine: true, ...(cursor ? { cursor } : {}) });
-        // One bounded page of owned Trips; existing Booking RPC checks ownership again.
+        // Mỗi lần chỉ tải yêu cầu của các chuyến trên trang hiện tại.
         const entries = await Promise.all(result.items.map(async trip => {
           try {
             const bookings = await listTripBookings({ tripId: trip.id, group });
@@ -59,7 +59,7 @@ export function DriverBookingList({ group }: { group: BookingGroup }) {
     {notice && <p className="form-notice" role="status">{notice}</p>}
     {busy && <p role="status">Đang kiểm tra yêu cầu của các chuyến…</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    {!busy && !error && visibleRows.length === 0 && <p className="notice">Chưa có chuyến có yêu cầu trong mục này ở trang hiện tại.{next ? ' Hãy xem trang tiếp theo.' : ''}</p>}
+    {!busy && !error && visibleRows.length === 0 && <p className="notice">Trang này chưa có yêu cầu phù hợp.{next ? ' Hãy xem trang tiếp theo.' : ''}</p>}
     {visibleRows.map(({ trip, error: rowError, hasRequests }) => {
       const expanded = openTrip === trip.id;
       return <div className="my-booking-list" key={trip.id}>
@@ -77,7 +77,7 @@ export function DriverBookingList({ group }: { group: BookingGroup }) {
           actions={<>
             {hasRequests && <button type="button" className="button secondary" aria-expanded={expanded}
               onClick={() => setOpenTrip(expanded ? null : trip.id)}>{expanded ? 'Ẩn yêu cầu' : 'Xem yêu cầu'}</button>}
-            <Link className="button secondary" to={'/chuyen-di/' + trip.id}>Xem tuyến / quản lý chuyến</Link>
+            <Link className="button secondary" to={'/chuyen-di/' + trip.id}>Quản lý chuyến</Link>
           </>}>
           {hasRequests && group === 'WAITING' && trip.hasPassenger && <p className="trip-muted">Đã nhận khách · còn yêu cầu dự phòng</p>}
           {rowError && <p className="form-error" role="alert">Chưa kiểm tra được yêu cầu: {rowError}</p>}
